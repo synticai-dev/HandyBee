@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "465081362414",
+    "project_id": "ar-weather-app-aa15b",
+    "storage_bucket": "ar-weather-app-aa15b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:465081362414:android:4ff73ff62af3ad063890ff",
+        "android_client_info": {
+          "package_name": "com.syntic.ai.handybee"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "465081362414-ts9pom9tjavectc12dcaqs6op4c3pkc3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDVS7e_ENmOhXrbF7pK2qOTMNOSm_G4Swk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "465081362414-ts9pom9tjavectc12dcaqs6op4c3pkc3.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "465081362414-gr5bvodsi14qb417jas9pndvrj8m265j.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.newPro"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
