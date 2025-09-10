@@ -10,7 +10,6 @@ import 'package:handy_bee_app/controllers/utills/snackbar.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
-import 'package:handy_bee_app/view/screens/forgot_password_screen.dart';
 
 class CustomDropdown<T> extends StatelessWidget {
   final List<T> items;
@@ -36,20 +35,18 @@ class CustomDropdown<T> extends StatelessWidget {
         ),
         // SizedBox(height: mediaQuery.height * 0.01),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(color: Color(0xffEBEBEB), borderRadius: BorderRadius.circular(8)),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+          decoration: BoxDecoration(color: AppColors.greyColor.withOpacity(0.15), borderRadius: BorderRadius.circular(8)),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<T>(
-              borderRadius: BorderRadius.circular(8),
-              dropdownColor: Color(0xffEBEBEB),
-              isExpanded: true,
-              icon: Icon(Icons.keyboard_arrow_down, color: AppColors.blackColor),
               value: value,
+              isExpanded: true,
+              hint: Text(hint, style: const TextStyle(color: Colors.grey)),
               onChanged: onChanged,
               items: items.map((T item) {
                 return DropdownMenuItem<T>(
                   value: item,
-                  child: Text(labelBuilder(item), style: TextStyle(color: AppColors.blackColor)),
+                  child: Text(labelBuilder(item), style: const TextStyle(color: AppColors.blackColor)),
                 );
               }).toList(),
             ),

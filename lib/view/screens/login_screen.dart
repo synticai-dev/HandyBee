@@ -7,16 +7,28 @@ import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
 import 'package:handy_bee_app/view/screens/home_screen.dart';
+import 'package:handy_bee_app/view/screens/notifiation_screen.dart';
 import 'package:handy_bee_app/view/screens/signup_screen.dart';
 import 'forgot_password_screen.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController emailController = TextEditingController();
+
   final TextEditingController passwordController = TextEditingController();
+
   final RxBool rememberPassword = false.obs;
+
   final RxBool isPasswordObscured = true.obs;
+
   GlobalKey<FormState> formKey = GlobalKey();
+
   AuthContollers authContollers = Get.find();
+
   @override
   Widget build(BuildContext context) {
     Size mediaQuerySize = MediaQuery.of(context).size;
@@ -115,7 +127,7 @@ class LoginScreen extends StatelessWidget {
                           if (formKey.currentState!.validate()) {
                             await authContollers.loginController(identifier: emailController.text, password: passwordController.text).then((value) {
                               if (value == true) {
-                                Get.to(() => HomeScreen());
+                                Get.off(() => AllNotificationsScreen());
                               }
                             });
                           }

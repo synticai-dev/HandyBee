@@ -1,6 +1,6 @@
 String currentLocation = "ChKv81dlKY0rC1X6jpC2";
 String token = 'token';
-String baseUrl = "https://8c15ffe9a439.ngrok-free.app";
+String baseUrl = "https://09629c58ec5e.ngrok-free.app";
 String changeForgotPassword = "/api/change_forgot_password";
 String changePasswordEp = "ChKv81dlKY0rC1X6jpC2";
 String forgetPassword = "/api/change_password";
@@ -9,13 +9,23 @@ String verifyOtpEp = "/api/validate_otp";
 String requestOtpEP = "/api/otp_request";
 
 String getNotificationEp = "/api/notifications";
+
+String checkVoucherCodeEp = "/api/check_voucher";
 String twoFactorEp = "/api/two_factor";
 String getSkillsEP = "/api/skills";
 String getCategoriesEp = "/api/categories";
-String technicianUploadEp = "/api/technician_upload";
+
+String getProfileDataEp = "/api/profile";
+
+String getNotificationsEp = "/api/notifications";
+String categoryJobsEp = "/api/job_by_category";
 
 String googleCheckDataEp = "/api/google_login";
 String kycEp = "/api/google_login";
+
+String jobDetailsEp = "/api/job_detail";
+
+String bookServiceEp = "/api/job_booking";
 
 String googleAddDataEp = "/api/google_register";
 

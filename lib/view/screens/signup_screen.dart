@@ -286,6 +286,7 @@ import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
 import 'package:handy_bee_app/controllers/utills/snackbar.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
+import 'package:handy_bee_app/view/commonWidgets/custom_dropdown.dart';
 import 'package:handy_bee_app/view/screens/forgot_password_screen.dart';
 import 'package:handy_bee_app/view/screens/select_role_screen.dart';
 import 'login_screen.dart';
@@ -305,7 +306,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   final TextEditingController confirmPasswordController = TextEditingController();
 
   final RxBool rememberPassword = false.obs;
-  final RxString dropDownSelectedValue = "Bhaktapur".obs;
+  String? dropDownSelectedValue;
   final RxBool isPasswordObscured = true.obs;
   final RxBool isConfirmPasswordObscured = true.obs;
   final RxBool agreeToTerms = false.obs;
@@ -426,30 +427,15 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: size.height * 0.02),
+                // SizedBox(height: size.height * 0.02),
 
                 /// City Dropdown
-                DropdownButtonFormField<String>(
-                  value: dropDownSelectedValue.value,
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: const Color(0xffEBEBEB),
-                    contentPadding: EdgeInsets.symmetric(horizontal: size.width * 0.04, vertical: size.height * 0.022),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(size.width * 0.03),
-                      borderSide: const BorderSide(color: Colors.white, width: 1),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(size.width * 0.03),
-                      borderSide: const BorderSide(color: Colors.white, width: 1),
-                    ),
-                  ),
-                  items: ["Kathmandu", "Latipur", "Bhaktapur"].map((city) => DropdownMenuItem(value: city, child: Text(city))).toList(),
-                  onChanged: (val) {
-                    dropDownSelectedValue.value = val ?? "";
-                  },
-                  hint: Text("city".tr, style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor)),
-                ),
+                ///
+                ///
+                ///
+                CustomDropdown<String>(label: "City", hint: "Select City", items: ["Kathmandu", "Latipur", "Bhaktapur"], value: dropDownSelectedValue, onChanged: (val) => setState(() => dropDownSelectedValue = val!), labelBuilder: (item) => item),
+                const SizedBox(height: 12),
+
                 SizedBox(height: size.height * 0.015),
 
                 /// Remember password + Forgot Password
@@ -520,10 +506,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     onTap: () {
                       if (agreeToTerms.value) {
                         if (globalKey.currentState!.validate()) {
-                          if (dropDownSelectedValue.value.isEmpty) {
+                          if (dropDownSelectedValue!.isEmpty) {
                             showErrorSnackbar("Please Select city");
                           } else {
-                            authContollers.signUpUserController(fullName: fullNameController.text, email: emailController.text, password: passwordController.text, phoneNumber: phoneController.text, city: dropDownSelectedValue.value).then((value) {
+                            authContollers.signUpUserController(fullName: fullNameController.text, email: emailController.text, password: passwordController.text, phoneNumber: phoneController.text, city: dropDownSelectedValue!).then((value) {
                               if (value == true) {
                                 Get.off(() => SelectRoleScreen(email: emailController.text));
                               }
