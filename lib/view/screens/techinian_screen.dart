@@ -29,8 +29,6 @@ class _BecomeTechnicianStepOneState extends State<BecomeTechnicianStepOne> {
   String? selectedCategory;
   String? selectedSkill;
 
-  final List<String> categories = ["plumbing".tr, "electrician".tr, "cleaning".tr, "carpentry".tr];
-
   GlobalKey<FormState> _globalKey = GlobalKey();
   @override
   Widget build(BuildContext context) {
@@ -96,7 +94,7 @@ class _BecomeTechnicianStepOneState extends State<BecomeTechnicianStepOne> {
                         return null;
                       },
                     ),
-                    SizedBox(height: mediaQuery.height * 0.02),
+                    // SizedBox(height: mediaQuery.height * 0.01),
 
                     // CustomField(
                     //   controller: skillsCtrl,
@@ -108,10 +106,10 @@ class _BecomeTechnicianStepOneState extends State<BecomeTechnicianStepOne> {
                     //     return null;
                     //   },
                     // ),
-                    CustomDropdown<String>(items: authContollers.skillsData.value!.data!.map((e) => e.name.toString()).toList(), value: selectedSkill, hint: "service_categories".tr, label: "Categories", onChanged: (val) => setState(() => selectedSkill = val), labelBuilder: (item) => item),
+                    CustomDropdown<String>(items: authContollers.categoriesData.value!.data!.map((e) => e.name.toString()).toList(), value: selectedCategory, hint: "service_categories".tr, label: "Categories", onChanged: (val) => setState(() => selectedCategory = val), labelBuilder: (item) => item),
 
                     /// Dropdown
-                    CustomDropdown<String>(items: authContollers.categoriesData.value!.data!.map((e) => e.name.toString()).toList(), value: selectedCategory, hint: "service_skills".tr, label: "Skills", onChanged: (val) => setState(() => selectedCategory = val), labelBuilder: (item) => item),
+                    CustomDropdown<String>(items: authContollers.skillsData.value!.data!.map((e) => e.name.toString()).toList(), value: selectedSkill, hint: "service_skills".tr, label: "Skills", onChanged: (val) => setState(() => selectedSkill = val), labelBuilder: (item) => item),
 
                     SizedBox(height: 30),
 

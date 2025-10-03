@@ -1,19 +1,29 @@
 import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
 import 'package:handy_bee_app/controllers/utills/app_constant.dart';
 import 'package:handy_bee_app/controllers/utills/my_shared_preference.dart';
 import 'package:handy_bee_app/controllers/utills/snackbar.dart';
+import 'package:handy_bee_app/models/bidding_list_model.dart';
 import 'package:handy_bee_app/models/categories_model.dart';
+import 'package:handy_bee_app/models/client_jobs_model.dart';
+import 'package:handy_bee_app/models/get_chat_contacts_model.dart';
 import 'package:handy_bee_app/models/job_details_model.dart';
 import 'package:handy_bee_app/models/jobs_by_category_model.dart';
 import 'package:handy_bee_app/models/notifications_model.dart';
 import 'package:handy_bee_app/models/profile_model.dart';
 import 'package:handy_bee_app/models/skills_model.dart';
+import 'package:handy_bee_app/models/technician_dashboard_model.dart';
+import 'package:handy_bee_app/models/technician_profile_model.dart';
+import 'package:handy_bee_app/models/view_submission_model.dart';
 import 'package:handy_bee_app/models/voucher_details_model.dart';
 import 'package:http/http.dart' as http;
 
 class AuthApis {
+  AuthContollers authContollers = Get.find();
   Future<bool> userSignupMethod({required String fullName, required String phoneNumber, required String userEmail, required String password, required String city}) async {
     final url = Uri.parse("$baseUrl$signupEp");
     final headers = {"Content-Type": "application/json"};
@@ -376,7 +386,7 @@ class AuthApis {
         // await MySharedPreferences.setString(token, decodedBody['token']);
 
         var data = jobDetailsModelFromJson(response.body);
-        showSuccessSnackbar("done");
+        // showSuccessSnackbar("done");
 
         return data;
       } else {
@@ -390,37 +400,64 @@ class AuthApis {
     }
   }
 
-  Future<bool> bookJobMethod({required String taskId, required String address, required String city, required String date, required String hours, required String startTime, required List addOns, required String vourcherCode}) async {
-    try {
-      final url = Uri.parse("$baseUrl$bookServiceEp");
+  Future<bool> bookJobMethod({
+    required String categoryId,
+    required String address,
+    required String city,
+    required String date,
+    required String packageId,
+    required String startTime,
+    required List<Map<String, dynamic>> addOns,
+    required String vourcherCode,
+    required String media,
+    required String description,
+    required String budget,
+  }) async {
+    print("new ${jsonEncode(addOns)}");
+    var tokenn = await MySharedPreferences.getString(token);
 
-      var tokeen = await MySharedPreferences.getString(token);
-      final headers = {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer $tokeen", // Include Bearer token here
-      };
+    final url = Uri.parse("$baseUrl$bookServiceEp");
+    print('step1');
 
-      // var body = {"email": email};
-      final body = jsonEncode({"task_id": taskId, "address": address, "city": city, "date": date, "start_time": startTime, "hours": hours, vourcherCode == "" ? "100" : "voucher_code": vourcherCode, "addon_ids": addOns});
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
 
-      var response = await http.post(url, headers: headers, body: body);
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        var decodedBody = jsonDecode(response.body);
+    var request = http.MultipartRequest("POST", url);
+    request.headers.addAll(headers);
 
-        print(decodedBody);
-        // await MySharedPreferences.setString(token, decodedBody['token']);
-        showSuccessSnackbar(decodedBody["message"]);
+    categoryId == null ? null : request.fields['category_id'] = categoryId;
+    packageId.isEmpty ? null : request.fields['package_id'] = packageId;
+    request.fields['address'] = address;
+    budget.isEmpty ? null : request.fields['budget'] = budget;
+    request.fields['city'] = city;
+    description.isEmpty ? null : request.fields['description'] = description;
+    request.fields['date'] = date;
+    request.fields['start_time'] = startTime;
 
-        return decodedBody["success"];
-      } else {
-        var decodedBody = jsonDecode(response.body);
-
-        showErrorSnackbar(decodedBody["message"]);
-        return false;
+    if (addOns.isNotEmpty) {
+      for (int i = 0; i < addOns.length; i++) {
+        request.fields['addon_ids[$i][id]'] = addOns[i]['id'].toString();
+        request.fields['addon_ids[$i][quantity]'] = addOns[i]['quantity'].toString();
       }
-    } catch (e) {
-      showErrorSnackbar(e.toString());
-      print(e);
+    }
+    vourcherCode.isEmpty ? null : request.fields['voucher_code'] = vourcherCode;
+
+    media.isEmpty ? null : request.files.add(await http.MultipartFile.fromPath('media', media));
+
+    print('step2');
+
+    var streamedResponse = await request.send();
+    var response = await http.Response.fromStream(streamedResponse);
+    print('step3');
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showSuccessSnackbar(decodedBody['message']);
+      return true;
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody}");
+      print(response.statusCode);
+
       return false;
     }
   }
@@ -509,6 +546,402 @@ class AuthApis {
       Map<String, dynamic> decodedBody = jsonDecode(response.body);
       showErrorSnackbar("${decodedBody}");
       print(response.body);
+
+      return false;
+    }
+  }
+
+  Future GetTechnicianProfileMethod({required String id}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$getTechnicianProfileEp");
+    print('step1');
+
+    var body = jsonEncode({"id": id});
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var response = await http.post(url, headers: headers, body: body);
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      var data = technicianProfileModelFromJson(response.body);
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+
+      return data;
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody}");
+      print(response.body);
+    }
+  }
+
+  Future<bool> updateTechnicianJobStatusMethod({required String id, required String media, required String description, required String status}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$submitTaskEp");
+    print('step1');
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var request = http.MultipartRequest("POST", url);
+    request.headers.addAll(headers);
+
+    request.fields['task_id'] = id;
+    if (description.isNotEmpty) {
+      request.fields['description'] = description;
+    }
+    if (status.isNotEmpty) {
+      request.fields['status'] = status;
+    }
+
+    media.isEmpty ? null : request.files.add(await http.MultipartFile.fromPath('media', media));
+
+    var streamedResponse = await request.send();
+    var response = await http.Response.fromStream(streamedResponse);
+    print('step3');
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showSuccessSnackbar(decodedBody['message']);
+      return true;
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody}");
+      print(response.statusCode);
+
+      return false;
+    }
+  }
+
+  Future viewSubmissionMethod({required String id}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$viewSubmissionEp");
+    print('step1');
+
+    var body = jsonEncode({"task_id": id});
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var response = await http.post(url, headers: headers, body: body);
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      var data = viewSubmissionModelFromJson(response.body);
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+
+      return data;
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody}");
+      print(response.body);
+    }
+  }
+
+  Future<bool> approveSubmissionMethod({required String id}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$approveSubmissionEp");
+    print('step1');
+
+    var body = jsonEncode({"id": id});
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var response = await http.post(url, headers: headers, body: body);
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+
+      showSuccessSnackbar("${decodedBody["message"]}");
+
+      return decodedBody["success"];
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody}");
+      print(response.body);
+      return false;
+    }
+  }
+
+  Future<bool> applyForJobMethod({required String id, required String amount, required String message}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$applyJobEp");
+    print('step1');
+
+    var body = jsonEncode({"task_id": id, "budget": amount, "description": message});
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var response = await http.post(url, headers: headers, body: body);
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      var data = viewSubmissionModelFromJson(response.body);
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showSuccessSnackbar(decodedBody["message"]);
+      return decodedBody["success"];
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody}");
+      print(response.body);
+      return false;
+    }
+  }
+
+  Future showBiddingListMethod({required String id}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$biddingListEp");
+    print('step1');
+
+    var body = jsonEncode({"task_id": id});
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var response = await http.post(url, headers: headers, body: body);
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      var data = biddingListModelFromJson(response.body);
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      return data;
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody}");
+      print(response.body);
+    }
+  }
+
+  Future<bool> acceptBidMethod({required String id}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$acceptBidEp");
+    print('step1');
+
+    var body = jsonEncode({"bid_id": id});
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var response = await http.post(url, headers: headers, body: body);
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showSuccessSnackbar(decodedBody["message"]);
+
+      return decodedBody["success"];
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody["message"]}");
+      print(response.body);
+    }
+    return false;
+  }
+
+  Future<bool> changeLanguage({required String language}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$changeLanguageEp");
+    print('step1');
+
+    var body = jsonEncode({"language": language});
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var response = await http.post(url, headers: headers, body: body);
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showSuccessSnackbar(decodedBody["message"]);
+
+      return decodedBody["success"];
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody["message"]}");
+      print(response.body);
+    }
+    return false;
+  }
+
+  Future getClientJobsMethod() async {
+    try {
+      final url = Uri.parse("$baseUrl$getClientJobsEp");
+      var tokeen = await MySharedPreferences.getString(token);
+
+      final headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $tokeen", // Include Bearer token here
+      };
+      // var body = {"email": email};
+      var response = await http.get(url, headers: headers);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        var decodedBody = jsonDecode(response.body);
+
+        print(decodedBody);
+        // await MySharedPreferences.setString(token, decodedBody['token']);
+
+        var data = clientJobsModelFromJson(response.body);
+        return data;
+      } else {
+        var decodedBody = jsonDecode(response.body);
+
+        showErrorSnackbar(decodedBody["message"]);
+      }
+    } catch (e) {
+      showErrorSnackbar(e.toString());
+      print(e);
+    }
+  }
+
+  Future getTechnicianDashBoardMethod() async {
+    try {
+      final url = Uri.parse("$baseUrl$getTechnicianDashBoardEp");
+      var tokeen = await MySharedPreferences.getString(token);
+
+      final headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $tokeen", // Include Bearer token here
+      };
+      // var body = {"email": email};
+      var response = await http.get(url, headers: headers);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        var decodedBody = jsonDecode(response.body);
+
+        print(decodedBody);
+        // await MySharedPreferences.setString(token, decodedBody['token']);
+
+        var data = technicianDashBoardModelFromJson(response.body);
+        return data;
+      } else {
+        var decodedBody = jsonDecode(response.body);
+
+        showErrorSnackbar(decodedBody["message"]);
+      }
+    } catch (e) {
+      showErrorSnackbar(e.toString());
+      print(e);
+    }
+  }
+
+  Future<bool> logoutMethod() async {
+    try {
+      final url = Uri.parse("$baseUrl$logoutEp");
+      var tokeen = await MySharedPreferences.getString(token);
+
+      final headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $tokeen", // Include Bearer token here
+      };
+      // var body = {"email": email};
+      var response = await http.get(url, headers: headers);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        var decodedBody = jsonDecode(response.body);
+
+        print(decodedBody);
+        // await MySharedPreferences.setString(token, decodedBody['token']);
+
+        bool data = decodedBody["success"];
+        if (data) {
+          await MySharedPreferences.setString(token, "");
+        }
+        return data;
+      } else {
+        var decodedBody = jsonDecode(response.body);
+
+        showErrorSnackbar(decodedBody["message"]);
+        return false;
+      }
+    } catch (e) {
+      showErrorSnackbar(e.toString());
+      print(e);
+      return false;
+    }
+  }
+
+  Future<bool> changeTechnicianStatusMethod() async {
+    try {
+      final url = Uri.parse("$baseUrl$changeTechnicianStatus");
+      var tokeen = await MySharedPreferences.getString(token);
+
+      final headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $tokeen", // Include Bearer token here
+      };
+      // var body = {"email": email};
+      var response = await http.get(url, headers: headers);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        var decodedBody = jsonDecode(response.body);
+
+        print(decodedBody);
+        // await MySharedPreferences.setString(token, decodedBody['token']);
+
+        return decodedBody["success"];
+      } else {
+        var decodedBody = jsonDecode(response.body);
+
+        showErrorSnackbar(decodedBody["message"]);
+        return false;
+      }
+    } catch (e) {
+      showErrorSnackbar(e.toString());
+      print(e);
+      return false;
+    }
+  }
+
+  Future getChatContactsMethod() async {
+    try {
+      var tokenn = MySharedPreferences.getString(token);
+
+      final url = Uri.parse("$baseUrl$getChatContactsEp");
+
+      final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+      var response = await http.get(url, headers: headers);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        var decodedBody = jsonDecode(response.body);
+        print(decodedBody);
+        var data = getChatContactsModelFromJson(response.body);
+        print(data);
+
+        return data;
+      } else {
+        var decodedBody = jsonDecode(response.body);
+
+        print(decodedBody);
+        print(decodedBody);
+        showErrorSnackbar('Something went wrong');
+
+        return false;
+      }
+    } catch (e) {
+      showErrorSnackbar(e.toString());
+      print(e);
+      return false;
+    }
+  }
+
+  Future<bool> sendMessageMethod({required String receiverId, required String message, required String chatMedia}) async {
+    var tokenn = MySharedPreferences.getString(token);
+
+    final url = Uri.parse("$baseUrl$sendMessageEp");
+    print('step1');
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var request = http.MultipartRequest("POST", url);
+    request.headers.addAll(headers);
+
+    chatMedia.isEmpty ? null : request.files.add(await http.MultipartFile.fromPath('media', chatMedia));
+    message.isEmpty ? null : request.fields['message'] = message;
+    receiverId.isEmpty ? null : request.fields['user_id'] = receiverId;
+
+    print('step2');
+
+    var streamedResponse = await request.send();
+    var response = await http.Response.fromStream(streamedResponse);
+    print('step3');
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      authContollers.chatIdFromSendMessage.value = decodedBody['data']['chat_id'].toString();
+
+      print("send message Response: ${decodedBody}");
+      return true;
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody}");
+      print(response.statusCode);
 
       return false;
     }

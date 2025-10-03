@@ -23,16 +23,19 @@ class Data {
   final String? phone;
   final DateTime? emailVerifiedAt;
   final String? city;
+  final dynamic technicianId;
   final String? media;
   final String? role;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
-  Data({this.id, this.name, this.username, this.email, this.phone, this.emailVerifiedAt, this.city, this.media, this.role, this.createdAt, this.updatedAt});
+  Data({this.id, this.name, this.username, this.email, this.phone, this.emailVerifiedAt, this.city, this.media, this.role, this.createdAt, this.updatedAt, this.technicianId});
 
   factory Data.fromJson(Map<String, dynamic> json) => Data(
     id: json["id"] is int ? json["id"] : int.tryParse("${json["id"]}"),
     name: json["name"] as String?,
+    technicianId: json["technician_id"] == null ? "" : json["technician_id"],
+
     username: json["username"] as String?,
     email: json["email"] as String?,
     phone: json["phone"] as String?,
@@ -46,6 +49,7 @@ class Data {
 
   Map<String, dynamic> toJson() => {
     "id": id,
+    "technician_id": technicianId,
     "name": name,
     "username": username,
     "email": email,

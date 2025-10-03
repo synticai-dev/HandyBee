@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -8,9 +9,18 @@ import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_dropdown.dart';
+import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
+import 'package:handy_bee_app/view/screens/language_screen.dart';
+import 'package:handy_bee_app/view/screens/login_screen.dart';
+import 'package:handy_bee_app/view/screens/notifiation_screen.dart';
+import 'package:handy_bee_app/view/screens/techinian_screen.dart';
+import 'package:handy_bee_app/view/screens/technian_profile_screen.dart';
+import 'package:handy_bee_app/view/screens/technician_bottom_nav_screen.dart';
+import 'package:handy_bee_app/view/screens/technician_homescreen.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  bool isTechnician;
+  ProfileScreen({super.key, this.isTechnician = false});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -23,29 +33,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final TextEditingController timeCtrl = TextEditingController();
 
   AuthContollers authController = Get.find();
-  // Add-ons
   final RxList<String> selectedAddOns = <String>[].obs;
-
-  final List<Map<String, dynamic>> addOns = [
-    {"name": "Deep Clean", "price": 500},
-    {"name": "Sofa Shampoo", "price": 700},
-    {"name": "Full House Clean", "price": 1500},
-  ];
-
-  int get basePrice => 500;
-  int get addOnTotal => selectedAddOns.fold(0, (sum, name) {
-    final addOn = addOns.firstWhere((a) => a["name"] == name);
-    return sum + (addOn["price"] as int);
-  });
 
   @override
   void initState() {
-    callMethods();
     super.initState();
   }
 
   callMethods() async {
-    await authController.getProfileDataController();
+    widget.isTechnician ? null : await authController.getUserProfileDataController();
   }
 
   @override
@@ -63,17 +59,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
-                child: Row(
-                  children: [
-                    Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
-                    Expanded(
-                      flex: 5,
-                      child: Text(
-                        "Profile",
-                        style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
-                      ),
-                    ),
-                  ],
+                child: Center(
+                  child: Text(
+                    "user_profile".tr,
+                    style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                  ),
                 ),
               ),
 
@@ -88,28 +78,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 28.r,
-                              backgroundImage: NetworkImage(authController.profileData.value?.data?.media ?? ""), // replace with networkImage if needed
-                            ),
-                            SizedBox(width: 12.w),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  authController.profileData.value?.data?.name ?? "",
-                                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16.sp),
+                        GestureDetector(
+                          onTap: () {
+                            widget.isTechnician ? Get.to(() => TechnicianProfileScreen(isTechnician: true, id: authController.userProfileData.value?.data?.technicianId ?? "")) : null;
+                          },
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                height: 50,
+                                width: 50,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: CachedNetworkImage(
+                                    imageUrl: widget.isTechnician ? authController.technicianProfileData.value?.data?.technician?.profileMedia ?? "" : authController.userProfileData.value?.data?.media ?? "",
+                                    fit: BoxFit.cover,
+                                    placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                    errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                                  ),
                                 ),
-                                SizedBox(height: 4.h),
-                                Text(
-                                  authController.profileData.value?.data?.phone ?? "",
-                                  style: TextStyle(color: Colors.grey, fontSize: 13.sp),
-                                ),
-                              ],
-                            ),
-                          ],
+                              ),
+                              SizedBox(width: 12.w),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    widget.isTechnician ? authController.technicianProfileData.value?.data?.technician?.name ?? "" : authController.userProfileData.value?.data?.name ?? "",
+                                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16.sp),
+                                  ),
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    widget.isTechnician ? authController.technicianProfileData.value?.data?.technician?.phone ?? "" : authController.userProfileData.value?.data?.phone ?? "",
+                                    style: TextStyle(color: Colors.grey, fontSize: 13.sp),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                         SizedBox(height: 16.h),
 
@@ -124,7 +128,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                "Wallet Balance",
+                                "wallet_balance".tr,
                                 style: TextStyle(color: Colors.white, fontSize: 14.sp),
                               ),
                               Text(
@@ -137,12 +141,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         SizedBox(height: 20.h),
 
                         /// --- Menu List ---
-                        _buildMenuItem(Icons.card_giftcard, "Promotions"),
-                        _buildMenuItem(Icons.notifications_none, "Notifications"),
-                        _buildMenuItem(Icons.help_outline, "Support"),
-                        _buildMenuItem(Icons.settings_outlined, "Settings"),
-                        (authController.profileData.value?.data?.role ?? "") == "worker" ? SizedBox() : _buildMenuItem(Icons.build_outlined, "Become a Technician"),
-                        _buildMenuItem(Icons.logout, "Logout"),
+                        _buildMenuItem(Icons.card_giftcard, "promotions".tr, () {}),
+                        _buildMenuItem(Icons.notifications_none, "notifications".tr, () {
+                          Get.to(() => AllNotificationsScreen());
+                        }),
+                        _buildMenuItem(Icons.help_outline, "support".tr, () {}),
+                        _buildMenuItem(Icons.settings_outlined, "language".tr, () {
+                          Get.to(() => LanguageScreen());
+                        }),
+                        (authController.userProfileData.value?.data?.role ?? "") == "worker"
+                            ? _buildMenuItem(Icons.build_outlined, widget.isTechnician ? "switch_to_user".tr : "technician_dashboard".tr, () {
+                                widget.isTechnician ? Get.off(() => BottomNavScreen()) : Get.off(() => TechnicianBottomNavScreen());
+                              })
+                            : _buildMenuItem(Icons.build_outlined, "become_technician".tr, () {
+                                Get.to(() => BecomeTechnicianStepOne(email: authController.userProfileData.value?.data?.email ?? ""));
+                              }),
+                        _buildMenuItem(Icons.logout, "logout".tr, () {
+                          showLogoutDialog(context, () {
+                            // your logout logic here
+                          });
+                        }),
                       ],
                     ),
                   ),
@@ -155,13 +173,63 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildMenuItem(IconData icon, String title) {
+  Future<void> showLogoutDialog(BuildContext context, VoidCallback onLogout) {
+    return showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text("logout".tr, style: TextStyle(fontWeight: FontWeight.bold)),
+        content: SizedBox(
+          width: 400,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text("logout_question".tr),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: CustomButton(textColor: AppColors.primaryColor, color: Colors.white, borderColor: AppColors.primaryColor, name: "cancel".tr, onTap: () => Navigator.pop(context)),
+                  ),
+                  const SizedBox(width: 10),
+                  StatefulBuilder(
+                    builder: (context, asyncSnapshot) {
+                      return Expanded(
+                        child: Obx(() {
+                          return CustomButton(
+                            isLoading: authController.logoutLoading.value,
+                            textColor: AppColors.whiteColor,
+                            name: "logout".tr,
+                            onTap: () async {
+                              await authController.logoutController().then((value) {
+                                if (value == true) {
+                                  Get.offAll(() => LoginScreen());
+                                }
+                              });
+                            },
+                          );
+                        }),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuItem(IconData icon, String title, void Function()? ontap) {
     return ListTile(
       leading: Icon(icon, color: Colors.blueGrey),
       title: Text(title, style: TextStyle(fontSize: 14.sp)),
       trailing: Icon(Icons.chevron_right, color: Colors.grey),
       contentPadding: EdgeInsets.zero,
-      onTap: () {}, // handle tap
+      onTap: ontap,
     );
   }
 }

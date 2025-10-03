@@ -94,7 +94,8 @@ class _JobsByCategoryScreenState extends State<JobsByCategoryScreen> {
                                     (authContollers.jobsByCategoryData.value?.data?.length ?? 0),
                                     (index) => CommonWidgets.CommonJobTemplete(
                                       onTapViewDetails: () {
-                                        Get.to(() => BookCleaningScreen(id: (authContollers.jobsByCategoryData.value?.data?[index].id ?? 0).toString()));
+                                        Get.to(() => BookCleaningScreen(index: index, categoryId: ''));
+                                        //  (authContollers.jobsByCategoryData.value?.data?[index].id ?? 0).toString()));
                                       },
 
                                       title: authContollers.jobsByCategoryData.value?.data?[index].name,

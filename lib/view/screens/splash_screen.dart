@@ -124,6 +124,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     Size mediaQuerySize = MediaQuery.of(context).size;
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SizedBox(
         height: mediaQuerySize.height,
         width: mediaQuerySize.width,

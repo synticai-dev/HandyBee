@@ -39,22 +39,26 @@ class _AllNotificationsScreenState extends State<AllNotificationsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              /// --- AppBar with Back and Title ---
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                 child: Row(
                   children: [
-                    Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                    ArrowBackButton(backgroundColor: Colors.white),
                     Expanded(
-                      flex: 5,
-                      child: Text(
-                        "All Notifications",
-                        style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                      child: Center(
+                        child: Text(
+                          "all_notifications".tr,
+                          style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 48), // balances space (same width as back button)
                   ],
                 ),
               ),
 
+              /// --- Notifications List ---
               Expanded(
                 child: Obx(() {
                   return Container(
@@ -63,11 +67,13 @@ class _AllNotificationsScreenState extends State<AllNotificationsScreen> {
                       color: Colors.white,
                       borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
                     ),
-                    padding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
                     child: authContollers.notificationsIsLoading.value
                         ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor))
                         : (authContollers.notificationsData.value?.data?.length ?? 0) < 1
-                        ? Center(child: Text("No Notifications"))
+                        ? Center(
+                            child: Text("no_notifications".tr, style: TextStyle(fontSize: 14, color: Colors.grey.shade600)),
+                          )
                         : SingleChildScrollView(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,35 +89,35 @@ class _AllNotificationsScreenState extends State<AllNotificationsScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      // Top row: Title + Time + Menu
+                                      /// Title + Time
                                       Row(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Expanded(
                                             child: Text(
                                               authContollers.notificationsData.value?.data?[index].title ?? "",
-                                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                           ),
-                                          Text(timeago.format(DateTime.parse((authContollers.notificationsData.value?.data?[index].createdAt).toString())), style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                          Text(timeago.format(DateTime.parse((authContollers.notificationsData.value?.data?[index].createdAt).toString())), style: const TextStyle(fontSize: 12, color: Colors.grey)),
                                         ],
                                       ),
 
                                       const SizedBox(height: 8),
 
-                                      // Message with left vertical line
+                                      /// Description with left border
                                       Row(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Container(
                                             width: 3,
-                                            height: 40, // auto adjusts with text
+                                            height: 40,
                                             decoration: BoxDecoration(color: AppColors.textFieldColor, borderRadius: BorderRadius.circular(2)),
                                           ),
                                           const SizedBox(width: 8),
                                           Expanded(
-                                            child: Text(authContollers.notificationsData.value?.data?[index].description ?? "", style: TextStyle(fontSize: 14, color: Colors.black87)),
+                                            child: Text(authContollers.notificationsData.value?.data?[index].description ?? "", style: const TextStyle(fontSize: 14, color: Colors.black87)),
                                           ),
                                         ],
                                       ),

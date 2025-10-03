@@ -90,13 +90,13 @@ class CommonWidgets {
                             ),
                           ],
                         ),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(time ?? 'Tomarrow, 2:00 AM', style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
-                            ),
-                          ],
-                        ),
+                        // Row(
+                        //   children: [
+                        //     Expanded(
+                        //       child: Text(time ?? 'Tomarrow, 2:00 AM', style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+                        //     ),
+                        //   ],
+                        // ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
@@ -108,7 +108,7 @@ class CommonWidgets {
                         ),
                         Row(
                           children: [
-                            Icon(Icons.add_circle_outline, color: AppColors.amberColor),
+                            Icon(Icons.access_time, color: AppColors.amberColor),
                             Expanded(
                               child: Text(cash ?? 'Cash', style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
                             ),

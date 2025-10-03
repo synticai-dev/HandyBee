@@ -31,8 +31,10 @@ class CustomField extends StatelessWidget {
   Color borderColor;
   int maxLine;
 
+  void Function(String)? onChange;
   CustomField({
     super.key,
+    this.onChange,
     this.keyboardType = TextInputType.name,
     this.textColor = AppColors.blackColor,
     this.borderColor = AppColors.whiteColor,
@@ -47,6 +49,7 @@ class CustomField extends StatelessWidget {
     this.color,
     this.validator,
     this.controller,
+
     this.isReadyOnly = false,
   });
 
@@ -55,6 +58,7 @@ class CustomField extends StatelessWidget {
     Size mediaQuerySize = MediaQuery.of(context).size;
     return TextFormField(
       keyboardType: keyboardType,
+      onChanged: onChange,
       readOnly: isReadyOnly,
       maxLines: maxLine,
       controller: controller,

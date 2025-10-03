@@ -3,33 +3,36 @@ import 'package:get/get.dart';
 import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
 import 'package:handy_bee_app/controllers/utills/app_colors.dart';
 import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
-import 'package:handy_bee_app/controllers/utills/snackbar.dart';
-import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
-import 'package:handy_bee_app/view/commonWidgets/custom_dropdown.dart';
 import 'package:handy_bee_app/view/commonWidgets/file_preview_widget.dart';
-import 'package:handy_bee_app/view/screens/home_screen.dart';
-import 'package:intl/intl.dart';
+import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
 
 class ViewStatusScreen extends StatefulWidget {
-  ViewStatusScreen({super.key});
+  String id;
+  ViewStatusScreen({super.key, this.id = ""});
 
   @override
   State<ViewStatusScreen> createState() => _ViewStatusScreenState();
 }
 
 class _ViewStatusScreenState extends State<ViewStatusScreen> {
-  AuthContollers authContollers = Get.find();
+  final AuthContollers authContollers = Get.find();
 
   @override
   void initState() {
     super.initState();
+    callMethods();
+  }
+
+  callMethods() async {
+    await authContollers.viewSubmissionController(id: widget.id);
   }
 
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -49,7 +52,7 @@ class _ViewStatusScreenState extends State<ViewStatusScreen> {
                     Expanded(
                       flex: 5,
                       child: Text(
-                        "View Status",
+                        "view_status".tr,
                         style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
                       ),
                     ),
@@ -65,39 +68,70 @@ class _ViewStatusScreenState extends State<ViewStatusScreen> {
                     borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Top Profile Card
-                              Container(
-                                decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(12)),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                  child: Text("Doer Message can be anything from Linkedin. After downloading, carefully go through the code files...", style: TextStyle(fontSize: 14)),
+                  child: Obx(() {
+                    final status = authContollers.viewStatusData.value?.data?.status ?? "";
+                    final workstatus = authContollers.viewStatusData.value?.data?.workStatus ?? "";
+
+                    final description = authContollers.viewStatusData.value?.data?.description ?? "";
+                    final media = authContollers.viewStatusData.value?.data?.media ?? "";
+
+                    return authContollers.viewSubmissionLoading.value
+                        ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor))
+                        : SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      // Status Message
+                                      Text("status_message".trParams({"status": workstatus}), style: const TextStyle(fontSize: 14)),
+                                      const SizedBox(height: 10),
+
+                                      description == ""
+                                          ? SizedBox()
+                                          : // Description
+                                            Container(
+                                              decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(12)),
+                                              child: Padding(
+                                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                                child: Text(description, style: const TextStyle(fontSize: 14)),
+                                              ),
+                                            ),
+
+                                      const SizedBox(height: 10),
+
+                                      // File Preview
+                                      media == "" ? SizedBox() : FilePreviewWidget(filePath: media, fileName: "requirements".tr, fileSizeKb: 867),
+
+                                      const SizedBox(height: 10),
+
+                                      // Approve Button
+                                      status == "submitted"
+                                          ? Obx(() {
+                                              return CustomButton(
+                                                isLoading: authContollers.approveSubmissionLoading.value,
+                                                onTap: () async {
+                                                  await authContollers.approveSubmissionController(id: (authContollers.viewStatusData.value?.data?.id ?? 0).toString()).then((value) {
+                                                    if (value == true) {
+                                                      Get.off(() => BottomNavScreen());
+                                                    }
+                                                  });
+                                                },
+                                                name: "approve_close_job".tr,
+                                                textColor: Colors.white,
+                                              );
+                                            })
+                                          : SizedBox(),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: 0),
-
-                              // Example PDF
-                              FilePreviewWidget(filePath: "https://firebasestorage.googleapis.com/v0/b/readpro-c466c.firebasestorage.app/o/HandyBee_Master_Spec_Workflows.pdf?alt=media&token=cc498cd2-6f81-4ecc-8b96-0af2dabf615f", fileName: "Requirements", fileSizeKb: 867),
-
-                              SizedBox(height: 10),
-
-                              CustomButton(name: "Approve", textColor: Colors.white),
-                            ],
-                          ),
-                        ),
-
-                        /// Checkout
-                      ],
-                    ),
-                  ),
+                              ],
+                            ),
+                          );
+                  }),
                 ),
               ),
             ],

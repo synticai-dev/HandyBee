@@ -1,9 +1,11 @@
 String currentLocation = "ChKv81dlKY0rC1X6jpC2";
 String token = 'token';
-String baseUrl = "https://09629c58ec5e.ngrok-free.app";
+String baseUrl = "https://d6d114ed640c.ngrok-free.app";
 String changeForgotPassword = "/api/change_forgot_password";
 String changePasswordEp = "ChKv81dlKY0rC1X6jpC2";
 String forgetPassword = "/api/change_password";
+
+String changeTechnicianStatus = "/api/change_technician_status";
 String loginEp = "/api/login";
 String verifyOtpEp = "/api/validate_otp";
 String requestOtpEP = "/api/otp_request";
@@ -18,6 +20,12 @@ String getCategoriesEp = "/api/categories";
 String getProfileDataEp = "/api/profile";
 
 String getNotificationsEp = "/api/notifications";
+
+String getTechnicianDashBoardEp = "/api/technician_dashboard";
+
+String getClientJobsEp = "/api/get_client_jobs";
+
+String logoutEp = "/api/logout";
 String categoryJobsEp = "/api/job_by_category";
 
 String googleCheckDataEp = "/api/google_login";
@@ -42,6 +50,10 @@ String getUserDataEp = "/api/get_user_data";
 String getGraphDataEp = "/api/fitness_record";
 String getTransactionsEp = "/api/all_transactions";
 String leaderBoardEp = "/api/leaderboard";
+
+String acceptBidEp = "/api/accept_bid";
+String changeLanguageEp = "/api/change_language";
+
 String allChallenges = "/api/all_challenges";
 String getSponsoredDashBoadEp = "/api/sponsor_dashboard";
 
@@ -86,6 +98,18 @@ String organizationRegistrationEp = "/api/create_organization";
 String updateProfileEp = "/api/update_profile";
 
 String sendFCMTokenEP = "/api/update_fcm";
+
+String getTechnicianProfileEp = "/api/technician_profile";
+
+String viewSubmissionEp = "/api/view_submission";
+
+String approveSubmissionEp = "/api/approve_task";
+
+String applyJobEp = "/api/task_bid";
+
+String biddingListEp = "/api/bidding_list";
+
+String submitTaskEp = "/api/submit_task";
 
 String coachApplicationEp = "/api/apply_for_coach";
 String discountApiEp = "/api/add_discount";

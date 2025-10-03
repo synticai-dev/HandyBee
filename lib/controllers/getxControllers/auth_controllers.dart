@@ -1,15 +1,22 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/src/simple/get_controllers.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:handy_bee_app/controllers/apis/auth_apis.dart';
 import 'package:handy_bee_app/controllers/utills/snackbar.dart';
+import 'package:handy_bee_app/models/bidding_list_model.dart';
 import 'package:handy_bee_app/models/categories_model.dart';
+import 'package:handy_bee_app/models/client_jobs_model.dart';
+import 'package:handy_bee_app/models/get_chat_contacts_model.dart';
 import 'package:handy_bee_app/models/job_details_model.dart';
 import 'package:handy_bee_app/models/jobs_by_category_model.dart';
 import 'package:handy_bee_app/models/notifications_model.dart';
 import 'package:handy_bee_app/models/profile_model.dart';
 import 'package:handy_bee_app/models/skills_model.dart';
+import 'package:handy_bee_app/models/technician_dashboard_model.dart';
+import 'package:handy_bee_app/models/technician_profile_model.dart';
+import 'package:handy_bee_app/models/view_submission_model.dart';
 import 'package:handy_bee_app/models/voucher_details_model.dart';
 
 class AuthContollers extends GetxController {
@@ -254,7 +261,7 @@ class AuthContollers extends GetxController {
       // loginLoading.value = true;
       var data = await AuthApis().jobDetailsMethod(id: id);
       jobDetailsData.value = data;
-      print(jobDetailsData.value!.data?.task ?? 0);
+      // print(jobDetailsData.value!.data?.task ?? 0);
       jobDetailsIsLoading.value = false;
     } catch (e) {
       showErrorSnackbar("unexpected error occurred :${e.toString()}");
@@ -264,11 +271,23 @@ class AuthContollers extends GetxController {
 
   RxBool bookJobIsLoading = false.obs;
 
-  Future<bool> bookJobController({required String taskId, required String address, required String city, required String date, required String hours, required String startTime, required List addOns, required String vourcherCode}) async {
+  Future<bool> bookJobController({
+    required String categoryId,
+    required String address,
+    required String city,
+    required String date,
+    required String packageId,
+    required String startTime,
+    required List<Map<String, dynamic>> addOns,
+    required String vourcherCode,
+    required String media,
+    required String description,
+    required String budget,
+  }) async {
     try {
       bookJobIsLoading.value = true;
       // loginLoading.value = true;
-      bool data = await AuthApis().bookJobMethod(addOns: addOns, address: address, city: city, date: date, hours: hours, startTime: startTime, taskId: taskId, vourcherCode: vourcherCode);
+      bool data = await AuthApis().bookJobMethod(addOns: addOns, address: address, city: city, date: date, startTime: startTime, categoryId: categoryId, vourcherCode: vourcherCode, budget: budget, description: description, media: media, packageId: packageId);
       bookJobIsLoading.value = false;
       return data;
     } catch (e) {
@@ -295,14 +314,14 @@ class AuthContollers extends GetxController {
     }
   }
 
-  Rxn<ProfileModel> profileData = Rxn<ProfileModel>();
+  Rxn<ProfileModel> userProfileData = Rxn<ProfileModel>();
   RxBool profileDataIsLoading = false.obs;
 
-  Future getProfileDataController() async {
+  Future getUserProfileDataController() async {
     try {
       profileDataIsLoading.value = true;
       var data = await AuthApis().getProfileDataController();
-      profileData.value = data;
+      userProfileData.value = data;
       // print("categories are: ${categoriesData.value?.data?[0].name}");
       profileDataIsLoading.value = false;
     } catch (e) {
@@ -327,5 +346,301 @@ class AuthContollers extends GetxController {
 
       showErrorSnackbar("unexpected error occurred :${e.toString()}");
     }
+  }
+
+  RxBool technicianProfileLoading = false.obs;
+
+  Rxn<TechnicianProfileModel> technicianProfileData = Rxn<TechnicianProfileModel>();
+
+  Future getTechnicianProfileController({required String id}) async {
+    try {
+      technicianProfileLoading.value = true;
+      // var data =
+      var data = await AuthApis().GetTechnicianProfileMethod(id: id);
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      technicianProfileData.value = data;
+      technicianProfileLoading.value = false;
+    } catch (e) {
+      technicianProfileLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+  }
+
+  RxBool viewSubmissionLoading = false.obs;
+
+  Rxn<ViewSubmissionModel> viewStatusData = Rxn<ViewSubmissionModel>();
+
+  Future viewSubmissionController({required String id}) async {
+    try {
+      viewSubmissionLoading.value = true;
+      // var data =
+      var data = await AuthApis().viewSubmissionMethod(id: id);
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      viewStatusData.value = data;
+      viewSubmissionLoading.value = false;
+    } catch (e) {
+      viewSubmissionLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+  }
+
+  RxBool approveSubmissionLoading = false.obs;
+
+  Future<bool> approveSubmissionController({required String id}) async {
+    try {
+      approveSubmissionLoading.value = true;
+      // var data =
+      bool data = await AuthApis().approveSubmissionMethod(id: id);
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      approveSubmissionLoading.value = false;
+      return data;
+    } catch (e) {
+      approveSubmissionLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      return false;
+    }
+  }
+
+  RxBool updateJobStatusLoading = false.obs;
+
+  Future<bool> updateJobStatusController({required String id, required String media, required String description, required String status}) async {
+    try {
+      updateJobStatusLoading.value = true;
+      // var data =
+      bool data = await AuthApis().updateTechnicianJobStatusMethod(id: id, description: description, media: media, status: status);
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      updateJobStatusLoading.value = false;
+      return data;
+    } catch (e) {
+      updateJobStatusLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+    return false;
+  }
+
+  RxBool clientJobsLoading = false.obs;
+
+  Rxn<ClientJobsModel> clientJobsData = Rxn<ClientJobsModel>();
+
+  Future getClientJobsController() async {
+    try {
+      clientJobsLoading.value = true;
+      // var data =
+      var data = await AuthApis().getClientJobsMethod();
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      clientJobsData.value = data;
+      clientJobsLoading.value = false;
+    } catch (e) {
+      clientJobsLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+  }
+
+  RxBool applyForJobLoading = false.obs;
+
+  Future<bool> applyForJobController({required String id, required String amount, required String message}) async {
+    try {
+      applyForJobLoading.value = true;
+      // var data =
+      bool data = await AuthApis().applyForJobMethod(id: id, amount: amount, message: message);
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      applyForJobLoading.value = false;
+      return data;
+    } catch (e) {
+      applyForJobLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+    return false;
+  }
+
+  Rxn<BiddingListModel> biddingListData = Rxn<BiddingListModel>();
+  RxBool biddingListLoading = false.obs;
+
+  Future biddingListController({required String id}) async {
+    try {
+      biddingListLoading.value = true;
+      // var data =
+      var data = await AuthApis().showBiddingListMethod(id: id);
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+
+      biddingListData.value = data;
+
+      biddingListLoading.value = false;
+    } catch (e) {
+      biddingListLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+  }
+
+  RxBool changeLanguageLoading = false.obs;
+
+  Future<bool> changeLanguageController({required String language}) async {
+    try {
+      changeLanguageLoading.value = true;
+      // var data =
+      bool data = await AuthApis().changeLanguage(language: language);
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+
+      changeLanguageLoading.value = false;
+      return data;
+    } catch (e) {
+      changeLanguageLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      return false;
+    }
+  }
+
+  RxBool logoutLoading = false.obs;
+
+  Future<bool> logoutController() async {
+    try {
+      logoutLoading.value = true;
+      // var data =
+      bool data = await AuthApis().logoutMethod();
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+
+      logoutLoading.value = false;
+      return data;
+    } catch (e) {
+      logoutLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      return false;
+    }
+  }
+
+  RxBool acceptBidLoading = false.obs;
+
+  Future<bool> acceptBidController({required String id, required int index}) async {
+    try {
+      acceptBidLoadingMap[index] = true; // set loading for this index
+      // var data =
+      bool data = await AuthApis().acceptBidMethod(id: id);
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      acceptBidLoadingMap[index] = false; // set loading for this index
+
+      return data;
+    } catch (e) {
+      acceptBidLoadingMap[index] = false; // set loading for this index
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      return false;
+    }
+  }
+
+  var acceptBidLoadingMap = <int, bool>{}.obs;
+
+  RxBool technicianDashboardLoading = false.obs;
+
+  Rxn<TechnicianDashBoardModel> technicianDashboardData = Rxn<TechnicianDashBoardModel>();
+
+  Future technicianDashboardController() async {
+    try {
+      technicianDashboardLoading.value = true;
+      // var data =
+      var data = await AuthApis().getTechnicianDashBoardMethod();
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      technicianDashboardData.value = data;
+      technicianDashboardLoading.value = false;
+    } catch (e) {
+      technicianDashboardLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+  }
+
+  Future<bool> changeTechnicianStatusController() async {
+    try {
+      // var data =
+      bool data = await AuthApis().changeTechnicianStatusMethod();
+
+      return data;
+    } catch (e) {
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      return false;
+    }
+  }
+
+  Rxn<GetChatContactsModel> chatContactsData = Rxn<GetChatContactsModel>();
+
+  RxBool getContactsLoading = false.obs;
+  Future<void> getContactsDataController() async {
+    try {
+      getContactsLoading.value = true;
+      var contactData = await AuthApis().getChatContactsMethod();
+      chatContactsData.value = contactData;
+      print('chat done');
+      getContactsLoading.value = false;
+    } catch (e) {
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      getContactsLoading.value = false;
+    }
+  }
+
+  RxString chatIdFromSendMessage = ''.obs;
+
+  RxBool messageSendLoading = false.obs;
+
+  Future<void> sendMessageController({required String id, String? media, String? message}) async {
+    try {
+      messageSendLoading.value = true;
+      await AuthApis().sendMessageMethod(chatMedia: media ?? '', message: message ?? "", receiverId: id);
+      print('message sent done');
+      messageSendLoading.value = false;
+    } catch (e) {
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      messageSendLoading.value = false;
+    }
+  }
+
+  final DatabaseReference dbRef = FirebaseDatabase.instance.ref().child("chats");
+  RxInt currentUserId = 0.obs;
+
+  RxList<Map<String, dynamic>> messages = <Map<String, dynamic>>[].obs;
+  Future<void>? fetchChatMessages({required String chatThreadId}) {
+    dbRef.child(chatThreadId).onValue.listen((event) {
+      final rawData = event.snapshot.value as Map<dynamic, dynamic>?;
+
+      if (rawData != null) {
+        final fetchedMessages = rawData.entries.map((entry) {
+          final msg = Map<String, dynamic>.from(entry.value);
+          return {
+            "isSentByMe": msg['sender_id'].toString() == userProfileData.value?.data?.id.toString(),
+            "message": msg['message'] ?? '',
+            "media": msg['media'] ?? '',
+            "media_type": msg['message_type'] ?? 'text',
+            "createdAt": msg['created_at'],
+            "time": msg['created_at'].toString().substring(11, 16),
+            "userPic": "assets/images/Ellipse 20.png",
+          };
+        }).toList();
+
+        // Sort by created_at
+        fetchedMessages.sort((a, b) => DateTime.parse(a['createdAt']).compareTo(DateTime.parse(b['createdAt'])));
+
+        messages.value = fetchedMessages;
+      } else {
+        messages.clear();
+      }
+    });
   }
 }

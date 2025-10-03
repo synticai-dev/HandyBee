@@ -9,6 +9,7 @@ import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
 import 'package:handy_bee_app/view/screens/home_screen.dart';
 import 'package:handy_bee_app/view/screens/notifiation_screen.dart';
 import 'package:handy_bee_app/view/screens/signup_screen.dart';
+import 'package:handy_bee_app/view/screens/technian_profile_screen.dart';
 import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -127,7 +128,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           if (formKey.currentState!.validate()) {
                             await authContollers.loginController(identifier: emailController.text, password: passwordController.text).then((value) {
                               if (value == true) {
-                                Get.off(() => AllNotificationsScreen());
+                                Get.off(() => BottomNavScreen());
                               }
                             });
                           }

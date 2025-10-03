@@ -4,6 +4,7 @@ import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart'
 import 'package:handy_bee_app/controllers/utills/app_colors.dart';
 import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
 import 'package:handy_bee_app/controllers/utills/snackbar.dart';
+import 'package:handy_bee_app/models/categories_model.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
@@ -12,8 +13,9 @@ import 'package:handy_bee_app/view/screens/home_screen.dart';
 import 'package:intl/intl.dart';
 
 class BookCleaningScreen extends StatefulWidget {
-  String id;
-  BookCleaningScreen({super.key, required this.id});
+  int index;
+  String categoryId;
+  BookCleaningScreen({super.key, required this.index, required this.categoryId});
 
   @override
   State<BookCleaningScreen> createState() => _BookCleaningScreenState();
@@ -21,7 +23,7 @@ class BookCleaningScreen extends StatefulWidget {
 
 class _BookCleaningScreenState extends State<BookCleaningScreen> {
   String? selectedCity;
-  String? selectedPacakge;
+  AllPackage? selectedPacakge;
 
   /// key = addOn.id, value = qty
   var selectedAddOnsQty = <int, int>{}.obs;
@@ -37,31 +39,35 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
   AuthContollers authContollers = Get.find();
   GlobalKey<FormState> globalKey = GlobalKey();
 
+  List<Map<String, dynamic>>? addonListData;
+
   int get basePrice {
-    final amount = authContollers.jobDetailsData.value?.data?.task?.amount?.toInt() ?? 0;
+    final amount = selectedPacakge?.price?.toInt() ?? 0;
     final hours = int.tryParse(selectedHours ?? '0') ?? 0;
     return amount * hours;
   }
 
   int get addOnTotal {
     int total = 0;
-    final addons = authContollers.jobDetailsData.value?.data?.task?.addons ?? [];
+    final addons = authContollers.categoriesData.value?.data[widget.index].allAddons ?? [];
     for (var addon in addons) {
       final qty = selectedAddOnsQty[addon.id] ?? 0;
-      total += (addon.amount?.toInt() ?? 0) * qty;
+      total += (addon.amount.toInt() ?? 0) * qty;
     }
     return total;
   }
 
   @override
   void initState() {
-    callMethod();
+    selectedPacakge = authContollers.categoriesData.value?.data[widget.index].allPackages[0];
+
+    // callMethod();
     super.initState();
   }
 
   callMethod() async {
     authContollers.voucherDetailsData.value = null;
-    await authContollers.jobDetailsController(id: widget.id);
+    // await authContollers.jobDetailsController(id: widget.id);
   }
 
   @override
@@ -111,7 +117,17 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                           Text("Checkout", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
                           const SizedBox(height: 12),
 
-                          CustomDropdown<String>(label: "", hint: "Pacakge", items: ["basic", "medium", "premium"], value: selectedPacakge, onChanged: (val) => setState(() => selectedPacakge = val), labelBuilder: (item) => item),
+                          CustomDropdown<AllPackage>(
+                            label: "",
+                            hint: "Pacakge",
+                            items: authContollers.categoriesData.value!.data[widget.index].allPackages,
+                            value: selectedPacakge,
+                            onChanged: (val) {
+                              setState(() => selectedPacakge = val);
+                              print(selectedPacakge?.price);
+                            },
+                            labelBuilder: (item) => "${item.name}  \$${item.price.toInt()}",
+                          ),
                           CustomDropdown<String>(label: "", hint: "Select City", items: ["Karachi", "Lahore", "Islamabad"], value: selectedCity, onChanged: (val) => setState(() => selectedCity = val), labelBuilder: (item) => item),
                           const SizedBox(height: 12),
 
@@ -172,7 +188,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                             () => Wrap(
                               spacing: 12,
                               runSpacing: 12,
-                              children: (authContollers.jobDetailsData.value?.data?.task?.addons ?? []).map((addOn) {
+                              children: (authContollers.categoriesData.value?.data[widget.index].allAddons ?? []).map((addOn) {
                                 final qty = selectedAddOnsQty[addOn.id] ?? 0;
 
                                 return Container(
@@ -203,7 +219,12 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                                               onTap: () {
                                                 if (qty > 0) {
                                                   selectedAddOnsQty[addOn.id] = qty - 1;
+
                                                   selectedAddOnsQty.refresh();
+
+                                                  addonListData = selectedAddOnsQty.entries.map((e) => {"id": e.key, "quantity": e.value}).toList();
+
+                                                  print(addonListData);
                                                 }
                                               },
                                               child: Container(
@@ -225,6 +246,9 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                                               onTap: () {
                                                 selectedAddOnsQty[addOn.id] = qty + 1;
                                                 selectedAddOnsQty.refresh();
+                                                addonListData = selectedAddOnsQty.entries.map((e) => {"id": e.key, "quantity": e.value}).toList();
+
+                                                print(addonListData);
                                               },
                                               child: Container(
                                                 width: 30,
@@ -281,7 +305,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                           /// Summary
                           Text("Summary", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 16)),
                           const SizedBox(height: 10),
-                          Obx(() => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Basic Cleaning"), Text("Rs. $basePrice")])),
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Basic Cleaning"), Text("Rs. $basePrice")]),
                           Obx(() => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Add-ons"), Text("Rs. $addOnTotal")])),
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("ETA"), Text("$selectedHours hours ")]),
                           Obx(() {
@@ -315,11 +339,25 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                                   // Prepare addons for API
                                   final addOnsForApi = selectedAddOnsQty.entries.where((e) => e.value > 0).map((e) => {"id": e.key.toString(), "qty": e.value.toString()}).toList();
 
-                                  await authContollers.bookJobController(taskId: widget.id, address: addressCtrl.text, city: selectedCity ?? "", date: dateCtrl.text, hours: selectedHours ?? "", startTime: dbTime ?? "", addOns: addOnsForApi, vourcherCode: voucherCodeController.text).then((value) {
-                                    if (value == true) {
-                                      Get.off(() => HomeScreen());
-                                    }
-                                  });
+                                  await authContollers
+                                      .bookJobController(
+                                        categoryId: widget.categoryId,
+                                        address: addressCtrl.text,
+                                        city: selectedCity ?? "",
+                                        date: dateCtrl.text,
+                                        startTime: dbTime ?? "",
+                                        addOns: addonListData!,
+                                        vourcherCode: voucherCodeController.text,
+                                        budget: "",
+                                        description: '',
+                                        media: '',
+                                        packageId: selectedPacakge?.id.toString() ?? "",
+                                      )
+                                      .then((value) {
+                                        if (value == true) {
+                                          Get.off(() => HomeScreen());
+                                        }
+                                      });
                                 }
                               },
                             );

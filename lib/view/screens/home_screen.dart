@@ -1,17 +1,42 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:handy_bee_app/controllers/apis/auth_apis.dart';
 import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
 import 'package:handy_bee_app/controllers/utills/app_colors.dart';
 import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
+import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/screens/all_categories_screen.dart';
-import 'package:handy_bee_app/view/screens/all_jobs_screen.dart';
+import 'package:handy_bee_app/view/screens/notifiation_screen.dart';
+import 'package:handy_bee_app/view/screens/post_job_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
   AuthContollers authContollers = Get.find();
+
+  final TextEditingController _searchController = TextEditingController();
+  final RxString searchQuery = "".obs;
+
+  @override
+  void initState() {
+    callMethods();
+    super.initState();
+  }
+
+  callMethods() async {
+    await authContollers.getUserProfileDataController();
+    await AuthApis().sendFcmMethod();
+  }
+
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
@@ -36,15 +61,16 @@ class HomeScreen extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text("Welcome", style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 13)),
+                            Text("welcome".tr, style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 13)),
                             SizedBox(height: 4.h),
-                            Text(
-                              "Kairala!",
-                              style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 20.sp),
-                            ),
+                            Obx(() {
+                              return Text(
+                                authContollers.userProfileData.value?.data?.name ?? "",
+                                style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 20.sp),
+                              );
+                            }),
                           ],
                         ),
-
                         Row(
                           children: [
                             Container(
@@ -53,13 +79,26 @@ class HomeScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 shape: BoxShape.circle,
+
                                 border: Border.all(color: Colors.white),
-                                image: DecorationImage(fit: BoxFit.cover, image: NetworkImage("https://www.shutterstock.com/image-photo/close-head-shot-portrait-preppy-260nw-1433809418.jpg")),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: CachedNetworkImage(
+                                  imageUrl: authContollers.userProfileData.value?.data?.name ?? "https://www.shutterstock.com/image-photo/close-head-shot-portrait-preppy-260nw-1433809418.jpg",
+                                  fit: BoxFit.cover,
+                                  placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                  errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                                ),
                               ),
                             ),
                             SizedBox(width: size.width * 0.02),
-
-                            SvgPicture.asset("assets/svgs/notification.svg"),
+                            GestureDetector(
+                              onTap: () {
+                                Get.to(() => AllNotificationsScreen());
+                              },
+                              child: SvgPicture.asset("assets/svgs/notification.svg"),
+                            ),
                           ],
                         ),
                       ],
@@ -68,11 +107,15 @@ class HomeScreen extends StatelessWidget {
 
                     // Search
                     CustomField(
-                      textColor: Color(0xffA0A0A0),
+                      textColor: const Color(0xffA0A0A0),
                       color: Colors.white,
-                      text: "Search cleaning, plumbing, AC repair...",
+                      text: "search_placeholder".tr,
                       isPrefixIcon: true,
+                      controller: _searchController,
                       prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                      onChange: (value) {
+                        searchQuery.value = value.trim().toLowerCase();
+                      },
                     ),
                     SizedBox(height: 16.h),
                   ],
@@ -83,85 +126,93 @@ class HomeScreen extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-
-                    borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
+                    borderRadius: const BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
                   ),
                   child: SingleChildScrollView(
                     padding: EdgeInsets.all(16.w),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Banner
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(16.w),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12.r),
-                            gradient: LinearGradient(colors: [AppColors.blueColor, AppColors.primaryColor], begin: Alignment.centerLeft, end: Alignment.centerRight),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Welcome to Handy Bee",
-                                style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 16.sp),
-                              ),
-                              SizedBox(height: 6.h),
-                              Text("Get 50% off your first booking. Use code: HELLOBEE", style: AppTextStyles.simpleTextStyle().copyWith(color: Colors.white)),
-                            ],
-                          ),
+                        Obx(() {
+                          return Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(16.w),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12.r),
+                              gradient: LinearGradient(colors: [AppColors.blueColor, AppColors.primaryColor], begin: Alignment.centerLeft, end: Alignment.centerRight),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  authContollers.categoriesData.value?.banner.name ?? "",
+                                  style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 16.sp),
+                                ),
+                                SizedBox(height: 6.h),
+                                Text("${authContollers.categoriesData.value?.banner.description ?? ""}. Use code: ${authContollers.categoriesData.value?.banner.code ?? ""}", style: AppTextStyles.simpleTextStyle().copyWith(color: Colors.white)),
+                              ],
+                            ),
+                          );
+                        }),
+                        SizedBox(height: 15.h),
+
+                        Text("customize_jobs".tr, style: AppTextStyles.simpleTextStyle().copyWith(fontWeight: FontWeight.w500)),
+                        SizedBox(height: 10.h),
+
+                        CustomButton(
+                          onTap: () {
+                            Get.to(() => PostJobScreen(categoryId: ""));
+                          },
+                          name: "post_a_job".tr,
+                          textColor: Colors.white,
                         ),
+
                         SizedBox(height: 20.h),
 
                         // Categories Header
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text("Browse Categories", style: AppTextStyles.simpleTextStyle().copyWith(fontWeight: FontWeight.w500)),
+                            Text("browse_categories".tr, style: AppTextStyles.simpleTextStyle().copyWith(fontWeight: FontWeight.w500)),
                             GestureDetector(
                               onTap: () {
                                 Get.to(() => AllCategoriesScreen());
                               },
-                              child: Text("View all", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor)),
+                              child: Text("view_all".tr, style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor)),
                             ),
                           ],
                         ),
                         SizedBox(height: 14.h),
 
-                        // Categories Grid
-                        // GridView.count(
-                        //   shrinkWrap: true,
-                        //   physics: const NeverScrollableScrollPhysics(),
-                        //   crossAxisCount: 3,
-                        //   // childAspectRatio: 0.8,
-                        //   crossAxisSpacing: 12.w,
-                        //   mainAxisSpacing: 12.h,
-
-                        //   // _buildCategory(Icons.cleaning_services, "Cleaning"),
-                        //   // _buildCategory(Icons.local_laundry_service, "Laundry & Dry Cleaning"),
-                        //   // _buildCategory(Icons.handyman, "Handyman"),
-                        //   // _buildCategory(Icons.restaurant, "Cooking Assistance"),
-                        //   // _buildCategory(Icons.favorite, "Elderly Care"),
-                        //   // _buildCategory(Icons.face, "Beauty & Grooming"),
-                        //   // _buildCategory(Icons.build, "Home Appliance Repair"),
-                        //   // _buildCategory(Icons.computer, "Electronics & IT"),
-                        // ),
+                        // Categories List with Search
                         Obx(() {
-                          return SizedBox(
-                            child: Center(
-                              child: authContollers.categoryIsLoading.value
-                                  ? CircularProgressIndicator(color: AppColors.primaryColor)
-                                  : Wrap(
-                                      children: List.generate(
-                                        (authContollers.categoriesData.value?.data?.length ?? 0) < 7 ? authContollers.categoriesData.value?.data?.length ?? 0 : 7,
-                                        (index) => GestureDetector(
-                                          onTap: () => Get.to(() => JobsByCategoryScreen(id: (authContollers.categoriesData.value?.data?[index].id ?? 0).toString(), categoryTitle: authContollers.categoriesData.value?.data?[index].name)),
-                                          child: Padding(padding: const EdgeInsets.only(left: 4, bottom: 8), child: _buildCategory(authContollers.categoriesData.value?.data?[index].icon ?? '', " ${authContollers.categoriesData.value?.data?[index].name ?? ''} ", size)),
-                                        ),
+                          if (authContollers.categoryIsLoading.value) {
+                            return Center(child: CircularProgressIndicator(color: AppColors.primaryColor));
+                          }
+
+                          var allCategories = authContollers.categoriesData.value?.data ?? [];
+
+                          // Apply search filter
+                          var filteredCategories = searchQuery.value.isEmpty ? allCategories : allCategories.where((cat) => (cat.name ?? "").toLowerCase().contains(searchQuery.value)).toList();
+
+                          return filteredCategories.isEmpty
+                              ? Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(top: 20.h),
+                                    child: Text("No categories found", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor)),
+                                  ),
+                                )
+                              : Center(
+                                  child: Wrap(
+                                    children: List.generate(
+                                      filteredCategories.length < 7 ? filteredCategories.length : 7,
+                                      (index) => GestureDetector(
+                                        onTap: () => Get.to(() => PostJobScreen(categoryId: (filteredCategories[index].id).toString())),
+                                        child: Padding(padding: const EdgeInsets.only(left: 4, bottom: 8), child: _buildCategory(filteredCategories[index].icon ?? '', " ${filteredCategories[index].name ?? ''} ", size)),
                                       ),
                                     ),
-                            ),
-                          );
+                                  ),
+                                );
                         }),
                       ],
                     ),
@@ -175,13 +226,11 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  List<String> name = ["asasd", "ereeerefwefwef", "as", "terwfwe", "das", "dasd", "das", 'adsad', 'adas'];
-
   Widget _buildCategory(String icon, String title, Size size) {
     return Container(
       width: size.width * 0.27,
       height: size.height * 0.2,
-      padding: EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12.r),
@@ -194,7 +243,13 @@ class HomeScreen extends StatelessWidget {
             height: 70,
             width: 70,
             decoration: BoxDecoration(
-              image: DecorationImage(fit: BoxFit.cover, image: NetworkImage(icon)),
+              // image: DecorationImage(fit: BoxFit.cover, image: NetworkImage(icon)),
+            ),
+            child: CachedNetworkImage(
+              imageUrl: icon,
+              fit: BoxFit.cover,
+              placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
             ),
           ),
           SizedBox(height: 8.h),

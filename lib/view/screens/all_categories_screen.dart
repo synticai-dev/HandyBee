@@ -7,6 +7,7 @@ import 'package:handy_bee_app/controllers/utills/app_colors.dart';
 import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
+import 'package:handy_bee_app/view/screens/booking_screen.dart';
 
 class AllCategoriesScreen extends StatelessWidget {
   AllCategoriesScreen({super.key});
@@ -30,7 +31,7 @@ class AllCategoriesScreen extends StatelessWidget {
                     Expanded(
                       flex: 5,
                       child: Text(
-                        "All Servies",
+                        "all_services".tr,
                         style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
                       ),
                     ),
@@ -54,7 +55,7 @@ class AllCategoriesScreen extends StatelessWidget {
                         SizedBox(height: 30.h),
 
                         // Categories Header
-                        Text("Browse Categories", style: AppTextStyles.simpleTextStyle().copyWith(fontWeight: FontWeight.w500)),
+                        Text("browse_categories".tr, style: AppTextStyles.simpleTextStyle().copyWith(fontWeight: FontWeight.w500)),
 
                         SizedBox(height: 20.h),
 
@@ -62,7 +63,12 @@ class AllCategoriesScreen extends StatelessWidget {
                           child: Wrap(
                             children: List.generate(
                               (authContollers.categoriesData.value?.data?.length ?? 0),
-                              (index) => Padding(padding: const EdgeInsets.only(left: 4, bottom: 8), child: _buildCategory(authContollers.categoriesData.value?.data?[index].icon ?? '', " ${authContollers.categoriesData.value?.data?[index].name ?? ''} ", size)),
+                              (index) => GestureDetector(
+                                onTap: () {
+                                  Get.to(() => BookCleaningScreen(index: index, categoryId: (authContollers.categoriesData.value?.data[index].id ?? 0).toString()));
+                                },
+                                child: Padding(padding: const EdgeInsets.only(left: 4, bottom: 8), child: _buildCategory(authContollers.categoriesData.value?.data[index].icon ?? '', " ${authContollers.categoriesData.value?.data[index].name ?? ''} ", size)),
+                              ),
                             ),
                           ),
                         ),
