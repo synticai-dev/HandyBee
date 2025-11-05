@@ -13,6 +13,7 @@ class ImagePickerWidget extends StatelessWidget {
   final ImageSource imageSource;
   final String buttonText;
   final IconData buttonIcon;
+  bool isApplyJob = false;
   bool isFrontId = false;
   bool isBackId = false;
   bool isPoliceCertificate = false;
@@ -23,8 +24,12 @@ class ImagePickerWidget extends StatelessWidget {
   bool isPostJob = false;
   bool isWorkSubmission = false;
 
+  bool isSupportImage = false;
+
   ImagePickerWidget({
     Key? key,
+    this.isApplyJob = false,
+    this.isSupportImage = false,
     required this.imageSource,
     required this.buttonText,
     required this.buttonIcon,
@@ -49,6 +54,12 @@ class ImagePickerWidget extends StatelessWidget {
 
         if (isWorkSubmission) {
           authController.workSubmissionImage.value = selectedImage.value!.path;
+        }
+        if (isSupportImage) {
+          authController.supportImagePath.value = selectedImage.value!.path;
+        }
+        if (isApplyJob) {
+          authController.applyImage.value = selectedImage.value!.path;
         }
         if (isProfilePhoto) {
           authController.profilePhoto.value = selectedImage.value!.path;

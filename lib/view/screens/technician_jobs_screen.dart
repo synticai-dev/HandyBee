@@ -7,7 +7,9 @@ import 'package:handy_bee_app/models/technician_dashboard_model.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:handy_bee_app/view/commonWidgets/common_widgets.dart';
+import 'package:handy_bee_app/view/screens/apply_for_job.dart';
 import 'package:handy_bee_app/view/screens/job_details.dart';
+import 'package:handy_bee_app/view/screens/update_technician_job_status.dart';
 import 'package:handy_bee_app/view/screens/view_bids_screen.dart';
 import 'package:handy_bee_app/view/screens/view_status_screen.dart';
 import 'package:intl/intl.dart';
@@ -133,6 +135,7 @@ class _TechnicianJobsScreenState extends State<TechnicianJobsScreen> {
                                               bool isWorkingJob = activeJobs.value?[index].status.toLowerCase() == "working";
                                               var data = activeJobs.value;
                                               return CommonWidgets.CommonJobTemplete(
+                                                category: data?[index].categoryName ?? "",
                                                 secondButtonText: "view_details".tr,
 
                                                 onTapUpdateStatus: () {
@@ -140,21 +143,21 @@ class _TechnicianJobsScreenState extends State<TechnicianJobsScreen> {
                                                 },
 
                                                 firstButtonText: isWorkingJob ? "update_status".tr : "view_bids".tr,
-                                                title: data?[index].categoryName ?? "",
+                                                title: data?[index].name ?? "",
                                                 time: '',
                                                 mediaQuerySize: size,
                                                 image: data?[index].media ?? "",
                                                 status: data?[index].status ?? "",
-                                                cash: DateFormat("MMM d, y • hh:mm a").format(data?[index].time ?? DateTime.now()).toString(),
+                                                cash: DateFormat("MMM d, yy • hh:mm a").format(data?[index].time ?? DateTime.now()).toString(),
                                                 location: data?[index].city ?? "",
                                                 price: (data?[index].budget ?? 0).toString(),
                                                 firstButtonColor: AppColors.primaryColor,
                                                 firstButtonTextColor: AppColors.whiteColor,
                                                 onTapViewDetails: () {
                                                   if (isWorkingJob) {
-                                                    Get.to(() => ViewStatusScreen(id: (data?[index].id).toString()));
+                                                    Get.to(() => UpdateTechnicianJobStatusScreen(id: (data?[index].id).toString()));
                                                   } else {
-                                                    Get.to(() => ViewBidsScreen(id: (data?[index].id ?? 0).toString()));
+                                                    Get.to(() => ApplyForJobScreen(id: (data?[index].id ?? 0).toString()));
                                                   }
                                                 },
                                                 secondButtonBorderColor: AppColors.primaryColor,
@@ -179,10 +182,11 @@ class _TechnicianJobsScreenState extends State<TechnicianJobsScreen> {
                                           : List.generate(completedJobs.value?.length ?? 0, (index) {
                                               var data = completedJobs.value;
                                               return CommonWidgets.CommonJobTemplete(
+                                                category: data?[index].categoryName ?? "",
                                                 onTapUpdateStatus: () {
                                                   Get.to(() => JobDetailsScreen(isCustomer: true, jobId: (data?[index].id).toString()));
                                                 },
-                                                title: data?[index].categoryName ?? "",
+                                                title: data?[index].name ?? "",
                                                 mediaQuerySize: size,
                                                 secondButtonText: "view_details".tr,
 

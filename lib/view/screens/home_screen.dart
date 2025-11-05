@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -10,6 +11,7 @@ import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/screens/all_categories_screen.dart';
+import 'package:handy_bee_app/view/screens/booking_screen.dart';
 import 'package:handy_bee_app/view/screens/notifiation_screen.dart';
 import 'package:handy_bee_app/view/screens/post_job_screen.dart';
 
@@ -34,11 +36,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   callMethods() async {
     await authContollers.getUserProfileDataController();
+    await authContollers.supportScreenController();
+
+    await authContollers.setUserOnlineStatus(true);
+
     await AuthApis().sendFcmMethod();
   }
 
   @override
   Widget build(BuildContext context) {
+    authContollers.supportScreenController();
+
     Size size = MediaQuery.of(context).size;
     return Scaffold(
       body: SafeArea(
@@ -145,11 +153,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  authContollers.categoriesData.value?.banner.name ?? "",
+                                  authContollers.categoriesData.value?.banner[0].name ?? "",
                                   style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 16.sp),
                                 ),
                                 SizedBox(height: 6.h),
-                                Text("${authContollers.categoriesData.value?.banner.description ?? ""}. Use code: ${authContollers.categoriesData.value?.banner.code ?? ""}", style: AppTextStyles.simpleTextStyle().copyWith(color: Colors.white)),
+                                Text("${authContollers.categoriesData.value?.banner[0].description ?? ""}. Use code: ${authContollers.categoriesData.value?.banner[0].code ?? ""}", style: AppTextStyles.simpleTextStyle().copyWith(color: Colors.white)),
                               ],
                             ),
                           );
@@ -207,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     children: List.generate(
                                       filteredCategories.length < 7 ? filteredCategories.length : 7,
                                       (index) => GestureDetector(
-                                        onTap: () => Get.to(() => PostJobScreen(categoryId: (filteredCategories[index].id).toString())),
+                                        onTap: () => Get.to(() => BookCleaningScreen(index: index, categoryId: (filteredCategories[index].id).toString())),
                                         child: Padding(padding: const EdgeInsets.only(left: 4, bottom: 8), child: _buildCategory(filteredCategories[index].icon ?? '', " ${filteredCategories[index].name ?? ''} ", size)),
                                       ),
                                     ),
@@ -257,5 +265,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    authContollers.setUserOnlineStatus(false);
+    super.dispose();
   }
 }

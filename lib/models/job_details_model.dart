@@ -1,6 +1,7 @@
+// Robust null-safe JobDetailsModel
 // To parse this JSON data, do
 //
-//     final jobDetailsModel = jobDetailsModelFromJson(jsonString);
+//     final jobDetailsModel = JobDetailsModel.fromJson(jsonString);
 
 import 'dart:convert';
 
@@ -8,289 +9,292 @@ JobDetailsModel jobDetailsModelFromJson(String str) => JobDetailsModel.fromJson(
 
 String jobDetailsModelToJson(JobDetailsModel data) => json.encode(data.toJson());
 
-/// ----------------- Helpers (safe parsing) -----------------
-int _toInt(dynamic v) {
-  if (v == null) return 0;
+T? _cast<T>(dynamic v) {
+  if (v == null) return null;
+  if (v is T) return v;
+  return null;
+}
+
+int? _parseInt(dynamic v) {
+  if (v == null) return null;
   if (v is int) return v;
   if (v is double) return v.toInt();
-  if (v is String) return int.tryParse(v) ?? 0;
-  return 0;
+  if (v is String) return int.tryParse(v);
+  return null;
 }
 
-double _toDouble(dynamic v) {
-  if (v == null) return 0.0;
+double? _parseDouble(dynamic v) {
+  if (v == null) return null;
   if (v is double) return v;
   if (v is int) return v.toDouble();
-  if (v is String) {
-    final cleaned = v.replaceAll(',', '');
-    return double.tryParse(cleaned) ?? 0.0;
-  }
-  return 0.0;
+  if (v is String) return double.tryParse(v);
+  return null;
 }
 
-String _toString(dynamic v) {
-  if (v == null) return '';
-  return v.toString();
-}
-
-DateTime _toDateTime(dynamic v) {
-  if (v == null) return DateTime.fromMillisecondsSinceEpoch(0);
+DateTime? _parseDateTime(dynamic v) {
+  if (v == null) return null;
   if (v is DateTime) return v;
-  if (v is int) return DateTime.fromMillisecondsSinceEpoch(v);
-  if (v is String) {
-    final parsed = DateTime.tryParse(v);
-    if (parsed != null) return parsed;
-    // Try parse common ISO-like partials
+  if (v is String && v.isNotEmpty) {
     try {
-      final dateOnly = v.split(' ').first;
-      final p2 = DateTime.tryParse(dateOnly);
-      if (p2 != null) return p2;
-    } catch (_) {}
+      return DateTime.parse(v);
+    } catch (_) {
+      // Try parsing date-only formats like "yyyy-MM-dd"
+      try {
+        return DateTime.parse(v + "T00:00:00");
+      } catch (_) {
+        return null;
+      }
+    }
   }
-  return DateTime.fromMillisecondsSinceEpoch(0);
+  return null;
 }
 
-String _formatDateYMD(DateTime d) => "${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
-
-/// ----------------- Models -----------------
 class JobDetailsModel {
-  final bool success;
-  final Task task;
+  final bool? success;
+  final Task? task;
 
-  JobDetailsModel({required this.success, required this.task});
+  JobDetailsModel({this.success, this.task});
 
-  factory JobDetailsModel.fromJson(Map<String, dynamic> json) => JobDetailsModel(success: json['success'] == true || json['success'] == 1 || json['success'] == '1', task: json['task'] is Map<String, dynamic> ? Task.fromJson(json['task'] as Map<String, dynamic>) : Task.empty());
+  factory JobDetailsModel.fromJson(Map<String, dynamic>? json) => JobDetailsModel(success: _cast<bool>(json?['success']) ?? false, task: json?['task'] == null ? null : Task.fromJson((json!['task'] as Map<String, dynamic>)));
 
-  Map<String, dynamic> toJson() => {"success": success, "task": task.toJson()};
+  Map<String, dynamic> toJson() => {'success': success, 'task': task?.toJson()};
 }
 
 class Task {
-  final int id;
-  final int userId;
-  final int categoryId;
-  final int packageId;
-  final String description;
-  final String city;
-  final String address;
-  final String media;
-  final double budget;
-  final DateTime date;
-  final DateTime time;
-  final dynamic workStatus;
-  final String status;
-  final int isBooking;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  final int totalPackages;
-  final String skillName;
-  final String categoryName;
-  final int rating;
+  final int? id;
+  final int? userId;
+  final int? categoryId;
+  final int? packageId;
+  final String? description;
+  final String? name;
+
+  final String? city;
+  final String? address;
+  final dynamic media; // keep dynamic if media can be list/string/object
+  final int? budget;
+  final DateTime? date;
+  final int? isBooking;
+  final DateTime? time;
+  final String? status;
+  final String? estimatedTime;
+  final String? gender;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final int? totalPackages;
+  final String? skillName;
+  final String? categoryName;
+  final int? rating;
+  final bool? isBidding;
   final List<TaskPackage> taskPackages;
   final List<AllAddon> allAddons;
-  final Client client;
+  final Client? client;
+  final List<TaskMedia> taskMedia;
 
   Task({
-    required this.id,
-    required this.userId,
-    required this.categoryId,
-    required this.packageId,
-    required this.description,
-    required this.city,
-    required this.address,
-    required this.media,
-    required this.budget,
-    required this.date,
-    required this.time,
-    required this.workStatus,
-    required this.status,
-    required this.isBooking,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.totalPackages,
-    required this.skillName,
-    required this.categoryName,
-    required this.rating,
-    required this.taskPackages,
-    required this.allAddons,
-    required this.client,
-  });
+    this.name,
+    this.id,
+    this.userId,
+    this.categoryId,
+    this.packageId,
+    this.description,
+    this.city,
+    this.address,
+    this.media,
+    this.budget,
+    this.date,
+    this.isBooking,
+    this.time,
+    this.status,
+    this.estimatedTime,
+    this.gender,
+    this.createdAt,
+    this.updatedAt,
+    this.totalPackages,
+    this.skillName,
+    this.categoryName,
+    this.rating,
+    this.isBidding,
+    List<TaskPackage>? taskPackages,
+    List<AllAddon>? allAddons,
+    this.client,
+    List<TaskMedia>? taskMedia,
+  }) : taskPackages = taskPackages ?? [],
+       allAddons = allAddons ?? [],
+       taskMedia = taskMedia ?? [];
 
-  /// Empty factory to avoid nulls when `task` missing
-  factory Task.empty() => Task(
-    id: 0,
-    userId: 0,
-    categoryId: 0,
-    packageId: 0,
-    description: '',
-    city: '',
-    address: '',
-    media: '',
-    budget: 0.0,
-    date: DateTime.fromMillisecondsSinceEpoch(0),
-    time: DateTime.fromMillisecondsSinceEpoch(0),
-    workStatus: null,
-    status: '',
-    isBooking: 0,
-    createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-    updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
-    totalPackages: 0,
-    skillName: '',
-    categoryName: '',
-    rating: 0,
-    taskPackages: const [],
-    allAddons: const [],
-    client: Client.empty(),
-  );
+  factory Task.fromJson(Map<String, dynamic>? json) => Task(
+    id: _parseInt(json?['id']),
+    userId: _parseInt(json?['user_id']),
+    categoryId: _parseInt(json?['category_id']),
+    packageId: _parseInt(json?['package_id']),
+    description: _cast<String>(json?['description']) ?? '',
+    city: _cast<String>(json?['city']) ?? '',
 
-  factory Task.fromJson(Map<String, dynamic> json) => Task(
-    id: _toInt(json["id"]),
-    userId: _toInt(json["user_id"]),
-    categoryId: _toInt(json["category_id"]),
-    packageId: _toInt(json["package_id"]),
-    description: _toString(json["description"]),
-    city: _toString(json["city"]),
-    address: _toString(json["address"]),
-    media: _toString(json["media"]),
-    budget: _toDouble(json["budget"]),
-    date: _toDateTime(json["date"]),
-    time: _toDateTime(json["time"]),
-    workStatus: json["work_status"],
-    status: _toString(json["status"]),
-    isBooking: _toInt(json["is_booking"]),
-    createdAt: _toDateTime(json["created_at"]),
-    updatedAt: _toDateTime(json["updated_at"]),
-    totalPackages: _toInt(json["total_packages"]),
-    skillName: _toString(json["skill_name"]),
-    categoryName: _toString(json["category_name"]),
-    rating: _toInt(json["rating"]),
-    taskPackages: (json["task_packages"] is List) ? List<TaskPackage>.from((json["task_packages"] as List).map((x) => TaskPackage.fromJson(x as Map<String, dynamic>))) : [],
-    allAddons: (json["all_addons"] is List) ? List<AllAddon>.from((json["all_addons"] as List).map((x) => AllAddon.fromJson(x as Map<String, dynamic>))) : [],
-    client: json["client"] is Map<String, dynamic> ? Client.fromJson(json["client"] as Map<String, dynamic>) : Client.empty(),
+    name: _cast<String>(json?['name']) ?? '',
+    address: _cast<String>(json?['address']) ?? '',
+    media: json?['media'],
+    budget: _parseInt(json?['budget']),
+    date: _parseDateTime(json?['date']),
+    isBooking: _parseInt(json?['is_booking']),
+    time: _parseDateTime(json?['time']),
+    status: _cast<String>(json?['status']) ?? '',
+    estimatedTime: _cast<String>(json?['estimated_time']) ?? '',
+    gender: _cast<String>(json?['gender']) ?? '',
+    createdAt: _parseDateTime(json?['created_at']),
+    updatedAt: _parseDateTime(json?['updated_at']),
+    totalPackages: _parseInt(json?['total_packages']),
+    skillName: _cast<String>(json?['skill_name']) ?? '',
+    categoryName: _cast<String>(json?['category_name']) ?? '',
+    rating: _parseInt(json?['rating']) ?? 0,
+    isBidding: _cast<bool>(json?['is_bidding']) ?? false,
+    taskPackages: (json?['task_packages'] is Iterable) ? (json!['task_packages'] as Iterable).map((e) => TaskPackage.fromJson((e as Map<String, dynamic>))).toList() : [],
+    allAddons: (json?['all_addons'] is Iterable) ? (json!['all_addons'] as Iterable).map((e) => AllAddon.fromJson((e as Map<String, dynamic>))).toList() : [],
+    client: json?['client'] == null ? null : Client.fromJson((json!['client'] as Map<String, dynamic>)),
+    taskMedia: (json?['task_media'] is Iterable) ? (json!['task_media'] as Iterable).map((e) => TaskMedia.fromJson((e as Map<String, dynamic>))).toList() : [],
   );
 
   Map<String, dynamic> toJson() => {
-    "id": id,
-    "user_id": userId,
-    "category_id": categoryId,
-    "package_id": packageId,
-    "description": description,
-    "city": city,
-    "address": address,
-    "media": media,
-    "budget": budget,
-    "date": _formatDateYMD(date),
-    "time": time.toIso8601String(),
-    "work_status": workStatus,
-    "status": status,
-    "is_booking": isBooking,
-    "created_at": createdAt.toIso8601String(),
-    "updated_at": updatedAt.toIso8601String(),
-    "total_packages": totalPackages,
-    "skill_name": skillName,
-    "category_name": categoryName,
-    "rating": rating,
-    "task_packages": List<dynamic>.from(taskPackages.map((x) => x.toJson())),
-    "all_addons": List<dynamic>.from(allAddons.map((x) => x.toJson())),
-    "client": client.toJson(),
+    "name": name,
+    'id': id,
+    'user_id': userId,
+    'category_id': categoryId,
+    'package_id': packageId,
+    'description': description,
+    'city': city,
+    'address': address,
+    'media': media,
+    'budget': budget,
+    'date': date?.toIso8601String(),
+    'is_booking': isBooking,
+    'time': time?.toIso8601String(),
+    'status': status,
+    'estimated_time': estimatedTime,
+    'gender': gender,
+    'created_at': createdAt?.toIso8601String(),
+    'updated_at': updatedAt?.toIso8601String(),
+    'total_packages': totalPackages,
+    'skill_name': skillName,
+    'category_name': categoryName,
+    'rating': rating,
+    'is_bidding': isBidding,
+    'task_packages': taskPackages.map((e) => e.toJson()).toList(),
+    'all_addons': allAddons.map((e) => e.toJson()).toList(),
+    'client': client?.toJson(),
+    'task_media': taskMedia.map((e) => e.toJson()).toList(),
   };
 }
 
 class AllAddon {
-  final int id;
-  final int addonId;
-  final String name;
-  final int quantity;
-  final double amount;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+  final int? id;
+  final int? addonId;
+  final String? name;
+  final int? quantity;
+  final double? amount;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
-  AllAddon({required this.id, required this.addonId, required this.name, required this.quantity, required this.amount, required this.createdAt, required this.updatedAt});
+  AllAddon({this.id, this.addonId, this.name, this.quantity, this.amount, this.createdAt, this.updatedAt});
 
-  factory AllAddon.fromJson(Map<String, dynamic> json) =>
-      AllAddon(id: _toInt(json["id"]), addonId: _toInt(json["addon_id"]), name: _toString(json["name"]), quantity: _toInt(json["quantity"]), amount: _toDouble(json["amount"]), createdAt: _toDateTime(json["created_at"]), updatedAt: _toDateTime(json["updated_at"]));
+  factory AllAddon.fromJson(Map<String, dynamic>? json) => AllAddon(
+    id: _parseInt(json?['id']),
+    addonId: _parseInt(json?['addon_id']),
+    name: _cast<String>(json?['name']) ?? '',
+    quantity: _parseInt(json?['quantity']) ?? 0,
+    amount: _parseDouble(json?['amount']) ?? 0.0,
+    createdAt: _parseDateTime(json?['created_at']),
+    updatedAt: _parseDateTime(json?['updated_at']),
+  );
 
-  Map<String, dynamic> toJson() => {"id": id, "addon_id": addonId, "name": name, "quantity": quantity, "amount": amount, "created_at": createdAt.toIso8601String(), "updated_at": updatedAt.toIso8601String()};
+  Map<String, dynamic> toJson() => {'id': id, 'addon_id': addonId, 'name': name, 'quantity': quantity, 'amount': amount, 'created_at': createdAt?.toIso8601String(), 'updated_at': updatedAt?.toIso8601String()};
 }
 
 class Client {
-  final int id;
-  final String name;
-  final String username;
-  final String email;
-  final String phone;
+  final int? id;
+  final String? name;
+  final String? username;
+  final String? email;
+  final String? phone;
   final DateTime? emailVerifiedAt;
-  final String city;
-  final String media;
-  final String fcmToken;
-  final String role;
-  final String language;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+  final String? city;
+  final String? media;
+  final String? fcmToken;
+  final String? role;
+  final String? language;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final String? technicianId;
 
-  Client({
-    required this.id,
-    required this.name,
-    required this.username,
-    required this.email,
-    required this.phone,
-    required this.emailVerifiedAt,
-    required this.city,
-    required this.media,
-    required this.fcmToken,
-    required this.role,
-    required this.language,
-    required this.createdAt,
-    required this.updatedAt,
-  });
+  Client({this.id, this.name, this.username, this.email, this.phone, this.emailVerifiedAt, this.city, this.media, this.fcmToken, this.role, this.language, this.createdAt, this.updatedAt, this.technicianId});
 
-  factory Client.empty() => Client(id: 0, name: '', username: '', email: '', phone: '', emailVerifiedAt: null, city: '', media: '', fcmToken: '', role: '', language: '', createdAt: DateTime.fromMillisecondsSinceEpoch(0), updatedAt: DateTime.fromMillisecondsSinceEpoch(0));
-
-  factory Client.fromJson(Map<String, dynamic> json) => Client(
-    id: _toInt(json["id"]),
-    name: _toString(json["name"]),
-    username: _toString(json["username"]),
-    email: _toString(json["email"]),
-    phone: _toString(json["phone"]),
-    emailVerifiedAt: json["email_verified_at"] == null ? null : _toDateTime(json["email_verified_at"]),
-    city: _toString(json["city"]),
-    media: _toString(json["media"]),
-    fcmToken: _toString(json["fcm_token"]),
-    role: _toString(json["role"]),
-    language: _toString(json["language"]),
-    createdAt: _toDateTime(json["created_at"]),
-    updatedAt: _toDateTime(json["updated_at"]),
+  factory Client.fromJson(Map<String, dynamic>? json) => Client(
+    id: _parseInt(json?['id']),
+    name: _cast<String>(json?['name']) ?? '',
+    username: _cast<String>(json?['username']) ?? '',
+    email: _cast<String>(json?['email']) ?? '',
+    phone: _cast<String>(json?['phone']) ?? '',
+    emailVerifiedAt: _parseDateTime(json?['email_verified_at']),
+    city: _cast<String>(json?['city']) ?? '',
+    media: _cast<String>(json?['media']) ?? '',
+    fcmToken: _cast<String>(json?['fcm_token']) ?? '',
+    role: _cast<String>(json?['role']) ?? '',
+    language: _cast<String>(json?['language']) ?? '',
+    createdAt: _parseDateTime(json?['created_at']),
+    updatedAt: _parseDateTime(json?['updated_at']),
+    technicianId: _cast<String>(json?['technician_id']) ?? '',
   );
 
   Map<String, dynamic> toJson() => {
-    "id": id,
-    "name": name,
-    "username": username,
-    "email": email,
-    "phone": phone,
-    "email_verified_at": emailVerifiedAt?.toIso8601String(),
-    "city": city,
-    "media": media,
-    "fcm_token": fcmToken,
-    "role": role,
-    "language": language,
-    "created_at": createdAt.toIso8601String(),
-    "updated_at": updatedAt.toIso8601String(),
+    'id': id,
+    'name': name,
+    'username': username,
+    'email': email,
+    'phone': phone,
+    'email_verified_at': emailVerifiedAt?.toIso8601String(),
+    'city': city,
+    'media': media,
+    'fcm_token': fcmToken,
+    'role': role,
+    'language': language,
+    'created_at': createdAt?.toIso8601String(),
+    'updated_at': updatedAt?.toIso8601String(),
+    'technician_id': technicianId,
   };
 }
 
+class TaskMedia {
+  final int? id;
+  final int? taskId;
+  final String? media;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  TaskMedia({this.id, this.taskId, this.media, this.createdAt, this.updatedAt});
+
+  factory TaskMedia.fromJson(Map<String, dynamic>? json) => TaskMedia(id: _parseInt(json?['id']), taskId: _parseInt(json?['task_id']), media: _cast<String>(json?['media']) ?? '', createdAt: _parseDateTime(json?['created_at']), updatedAt: _parseDateTime(json?['updated_at']));
+
+  Map<String, dynamic> toJson() => {'id': id, 'task_id': taskId, 'media': media, 'created_at': createdAt?.toIso8601String(), 'updated_at': updatedAt?.toIso8601String()};
+}
+
 class TaskPackage {
-  final int id;
-  final int categoryId;
-  final String name;
-  final String description;
-  final int price;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+  final int? id;
+  final int? categoryId;
+  final String? name;
+  final String? description;
+  final int? price;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
-  TaskPackage({required this.id, required this.categoryId, required this.name, required this.description, required this.price, required this.createdAt, required this.updatedAt});
+  TaskPackage({this.id, this.categoryId, this.name, this.description, this.price, this.createdAt, this.updatedAt});
 
-  factory TaskPackage.fromJson(Map<String, dynamic> json) =>
-      TaskPackage(id: _toInt(json["id"]), categoryId: _toInt(json["category_id"]), name: _toString(json["name"]), description: _toString(json["description"]), price: _toInt(json["price"]), createdAt: _toDateTime(json["created_at"]), updatedAt: _toDateTime(json["updated_at"]));
+  factory TaskPackage.fromJson(Map<String, dynamic>? json) => TaskPackage(
+    id: _parseInt(json?['id']),
+    categoryId: _parseInt(json?['category_id']),
+    name: _cast<String>(json?['name']) ?? '',
+    description: _cast<String>(json?['description']) ?? '',
+    price: _parseInt(json?['price']) ?? 0,
+    createdAt: _parseDateTime(json?['created_at']),
+    updatedAt: _parseDateTime(json?['updated_at']),
+  );
 
-  Map<String, dynamic> toJson() => {"id": id, "category_id": categoryId, "name": name, "description": description, "price": price, "created_at": createdAt.toIso8601String(), "updated_at": updatedAt.toIso8601String()};
+  Map<String, dynamic> toJson() => {'id': id, 'category_id': categoryId, 'name': name, 'description': description, 'price': price, 'created_at': createdAt?.toIso8601String(), 'updated_at': updatedAt?.toIso8601String()};
 }

@@ -10,13 +10,17 @@ import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_dropdown.dart';
 import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
+import 'package:handy_bee_app/view/screens/chat/support_chat_screen.dart';
 import 'package:handy_bee_app/view/screens/language_screen.dart';
 import 'package:handy_bee_app/view/screens/login_screen.dart';
+import 'package:handy_bee_app/view/screens/my_promotions.dart';
+import 'package:handy_bee_app/view/screens/my_wallet_screen.dart';
 import 'package:handy_bee_app/view/screens/notifiation_screen.dart';
+import 'package:handy_bee_app/view/screens/settings_screen.dart';
+import 'package:handy_bee_app/view/screens/support_screen.dart';
 import 'package:handy_bee_app/view/screens/techinian_screen.dart';
 import 'package:handy_bee_app/view/screens/technian_profile_screen.dart';
 import 'package:handy_bee_app/view/screens/technician_bottom_nav_screen.dart';
-import 'package:handy_bee_app/view/screens/technician_homescreen.dart';
 
 class ProfileScreen extends StatefulWidget {
   bool isTechnician;
@@ -118,36 +122,80 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         SizedBox(height: 16.h),
 
                         /// --- Wallet Balance ---
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8.r),
-                            gradient: LinearGradient(colors: [Colors.blueGrey, Colors.orange]),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "wallet_balance".tr,
-                                style: TextStyle(color: Colors.white, fontSize: 14.sp),
-                              ),
-                              Text(
-                                "Rs. 1,250",
-                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.sp),
-                              ),
-                            ],
+                        GestureDetector(
+                          onTap: () {
+                            Get.to(() => MyWalletScreen());
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8.r),
+                              gradient: LinearGradient(colors: [Colors.blueGrey, Colors.orange]),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "wallet_balance".tr,
+                                  style: TextStyle(color: Colors.white, fontSize: 14.sp),
+                                ),
+                                Text(
+                                  "Rs. 1,250",
+                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.sp),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         SizedBox(height: 20.h),
 
                         /// --- Menu List ---
-                        _buildMenuItem(Icons.card_giftcard, "promotions".tr, () {}),
+                        _buildMenuItem(Icons.card_giftcard, "promotions".tr, () {
+                          Get.to(() => MyPromotionsScreen());
+                        }),
                         _buildMenuItem(Icons.notifications_none, "notifications".tr, () {
                           Get.to(() => AllNotificationsScreen());
                         }),
-                        _buildMenuItem(Icons.help_outline, "support".tr, () {}),
-                        _buildMenuItem(Icons.settings_outlined, "language".tr, () {
+                        _buildMenuItem(Icons.help_outline, "support".tr, () {
+                          print("status= ${authController.chatStatus.value.toLowerCase()}");
+                          authController.chatStatus.value.toLowerCase() == "close"
+                              ? Get.to(() => SupportScreen())
+                              : authController.chatStatus.value.toLowerCase() == "waiting"
+                              ? showDialog(
+                                  context: context,
+                                  builder: (_) => AlertDialog(
+                                    backgroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                    title: Center(
+                                      child: Text("Under Review", style: TextStyle(fontWeight: FontWeight.bold)),
+                                    ),
+                                    content: SizedBox(
+                                      width: 400,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(textAlign: TextAlign.center, "Your ticket is under review. Please check back soon."),
+                                          const SizedBox(height: 20),
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Expanded(
+                                                child: CustomButton(textColor: AppColors.whiteColor, name: "Okay".tr, onTap: () => Navigator.pop(context)),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : Get.to(() => SupportChatScreen());
+                        }),
+                        _buildMenuItem(Icons.language, "language".tr, () {
                           Get.to(() => LanguageScreen());
+                        }),
+                        _buildMenuItem(Icons.language, "Settings", () {
+                          Get.to(() => SettingsScreen());
                         }),
                         (authController.userProfileData.value?.data?.role ?? "") == "worker"
                             ? _buildMenuItem(Icons.build_outlined, widget.isTechnician ? "switch_to_user".tr : "technician_dashboard".tr, () {
@@ -157,9 +205,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 Get.to(() => BecomeTechnicianStepOne(email: authController.userProfileData.value?.data?.email ?? ""));
                               }),
                         _buildMenuItem(Icons.logout, "logout".tr, () {
-                          showLogoutDialog(context, () {
-                            // your logout logic here
-                          });
+                          showLogoutDialog(context);
                         }),
                       ],
                     ),
@@ -173,7 +219,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> showLogoutDialog(BuildContext context, VoidCallback onLogout) {
+  Future<void> showLogoutDialog(BuildContext context) {
     return showDialog(
       context: context,
       builder: (_) => AlertDialog(

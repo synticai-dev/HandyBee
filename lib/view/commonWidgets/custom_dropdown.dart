@@ -1,15 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
 import 'package:handy_bee_app/controllers/utills/app_colors.dart';
-
-import 'package:handy_bee_app/controllers/utills/app_constant.dart';
-import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
-import 'package:handy_bee_app/controllers/utills/my_shared_preference.dart';
-import 'package:handy_bee_app/controllers/utills/snackbar.dart';
-import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
-import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
-import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
 
 class CustomDropdown<T> extends StatelessWidget {
   final List<T> items;

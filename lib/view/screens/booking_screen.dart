@@ -9,6 +9,7 @@ import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_dropdown.dart';
+import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
 import 'package:handy_bee_app/view/screens/home_screen.dart';
 import 'package:intl/intl.dart';
 
@@ -35,6 +36,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
   final TextEditingController dateCtrl = TextEditingController();
   final TextEditingController timeCtrl = TextEditingController();
   final TextEditingController voucherCodeController = TextEditingController();
+  final TextEditingController jobNameController = TextEditingController();
 
   AuthContollers authContollers = Get.find();
   GlobalKey<FormState> globalKey = GlobalKey();
@@ -61,7 +63,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
   void initState() {
     selectedPacakge = authContollers.categoriesData.value?.data[widget.index].allPackages[0];
 
-    // callMethod();
+    callMethod();
     super.initState();
   }
 
@@ -116,6 +118,16 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                           /// Checkout
                           Text("Checkout", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
                           const SizedBox(height: 12),
+                          CustomField(
+                            text: "Enter job title",
+                            controller: jobNameController,
+                            validator: (value) {
+                              if (value?.isEmpty ?? true) {
+                                return "Please Enter Job title";
+                              }
+                              return null;
+                            },
+                          ),
 
                           CustomDropdown<AllPackage>(
                             label: "",
@@ -341,6 +353,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
 
                                   await authContollers
                                       .bookJobController(
+                                        name: jobNameController.text,
                                         categoryId: widget.categoryId,
                                         address: addressCtrl.text,
                                         city: selectedCity ?? "",
@@ -350,12 +363,15 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                                         vourcherCode: voucherCodeController.text,
                                         budget: "",
                                         description: '',
-                                        media: '',
+                                        media: [],
+                                        estimatedTime: '',
+                                        gender: '',
+                                        isBooking: true,
                                         packageId: selectedPacakge?.id.toString() ?? "",
                                       )
                                       .then((value) {
                                         if (value == true) {
-                                          Get.off(() => HomeScreen());
+                                          Get.off(() => BottomNavScreen());
                                         }
                                       });
                                 }

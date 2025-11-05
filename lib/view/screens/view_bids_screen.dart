@@ -8,6 +8,7 @@ import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/screens/home_screen.dart';
 import 'package:handy_bee_app/view/screens/technian_profile_screen.dart';
+import 'package:video_player/video_player.dart';
 
 class ViewBidsScreen extends StatefulWidget {
   final String id;
@@ -28,7 +29,11 @@ class _ViewBidsScreenState extends State<ViewBidsScreen> {
 
   callMethods() async {
     await authContollers.biddingListController(id: widget.id);
+    isExpanded.value = List.generate(authContollers.biddingListData.value!.biddings.length, (index) => false);
+    print(isExpanded.value);
   }
+
+  RxList<bool> isExpanded = <bool>[].obs;
 
   @override
   Widget build(BuildContext context) {
@@ -67,92 +72,211 @@ class _ViewBidsScreenState extends State<ViewBidsScreen> {
                     color: Colors.white,
                     borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 15),
                   child: Obx(() {
                     return authContollers.biddingListLoading.value
                         ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor))
-                        : authContollers.biddingListData.value!.biddings.isEmpty
+                        : authContollers.biddingListData.value!.biddings?.isEmpty ?? true
                         ? Center(child: Text("no_bids".tr))
                         : SingleChildScrollView(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              children: List.generate(authContollers.biddingListData.value?.biddings.length ?? 0, (index) {
-                                var data = authContollers.biddingListData.value?.biddings[index];
-                                return Container(
-                                  margin: const EdgeInsets.symmetric(vertical: 8),
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8, offset: const Offset(0, 4))],
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          // Avatar
-                                          CircleAvatar(radius: 28, backgroundImage: NetworkImage(data?.technicians.profileMedia ?? "")),
-                                          const SizedBox(width: 12),
-                                          // Details
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: List.generate(authContollers.biddingListData.value?.biddings?.length ?? 0, (index) {
+                                bool isVideo(String url) => url.endsWith('.mp4') || url.endsWith('.mov') || url.endsWith('.avi') || url.contains('video');
+
+                                var data = authContollers.biddingListData.value?.biddings?[index];
+                                return Card(
+                                  color: Colors.white,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  elevation: 3,
+                                  margin: const EdgeInsets.all(12),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(12),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // Top Row (Profile info)
+                                        Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            CircleAvatar(radius: 25, backgroundImage: NetworkImage(data?.technicians?.profileMedia ?? "")),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      Icon(Icons.star, size: 17, color: AppColors.amberColor),
+
+                                                      Expanded(
+                                                        child: Text(" ${data?.technicians?.categoryName ?? ""}", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor, fontSize: 12)),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 4),
+
+                                                  // Text(data?.technicians?.categoryName ?? "", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                                  Row(
+                                                    children: [
+                                                      Icon(Icons.person, size: 17, color: AppColors.amberColor),
+
+                                                      Expanded(
+                                                        child: Text(" ${data?.technicians?.name ?? ""}", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor, fontSize: 12)),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  // Text(data?.technicians?.name ?? "", style: TextStyle(color: Colors.grey.shade700)),
+                                                  const SizedBox(height: 4),
+                                                  Row(
+                                                    children: [
+                                                      const Icon(Icons.star_border_purple500, color: Colors.amber, size: 16),
+                                                      const SizedBox(width: 4),
+                                                      Text('${data?.technicians?.rating ?? ""}', style: const TextStyle(fontWeight: FontWeight.w500)),
+                                                      const SizedBox(width: 6),
+                                                      Text('•  ${data?.technicians?.totalJobs ?? ""} Jobs', style: TextStyle(color: Colors.grey.shade600)),
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 4),
+
+                                                  Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Row(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          Icon(Icons.description, size: 17, color: Colors.amber),
+                                                          const SizedBox(width: 5),
+                                                          Expanded(
+                                                            child: Obx(() {
+                                                              return Text(
+                                                                data?.description ?? "",
+                                                                maxLines: isExpanded[index] ? null : 1,
+                                                                overflow: isExpanded[index] ? TextOverflow.visible : TextOverflow.ellipsis,
+                                                                style: const TextStyle(fontSize: 12, color: Colors.black),
+                                                              );
+                                                            }),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      if ((data?.description?.length ?? 0) > 50)
+                                                        GestureDetector(
+                                                          onTap: () {
+                                                            // ✅ Fix: create a new list to trigger GetX reactivity
+                                                            final updatedList = List<bool>.from(isExpanded);
+                                                            updatedList[index] = !updatedList[index];
+                                                            isExpanded.value = updatedList; // reassign to trigger UI update
+                                                          },
+                                                          child: Obx(() {
+                                                            return Padding(
+                                                              padding: const EdgeInsets.only(left: 22.0, top: 2),
+                                                              child: Text(
+                                                                isExpanded[index] ? "Read less" : "Read more",
+                                                                style: const TextStyle(fontSize: 12, color: Colors.blue, fontWeight: FontWeight.w500),
+                                                              ),
+                                                            );
+                                                          }),
+                                                        ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.end,
                                               children: [
-                                                Row(children: [Text("Rs.${data?.budget ?? ""}", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 16))]),
-                                                const SizedBox(height: 0),
                                                 Text(
-                                                  data?.description ?? "",
-                                                  style: AppTextStyles.boldTextStyle().copyWith(fontSize: 12, color: Colors.black87, fontWeight: FontWeight.w500),
+                                                  'Rs. ${data?.budget ?? ""}',
+                                                  style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 14),
                                                 ),
-                                                const SizedBox(height: 30),
+                                                Text("${data?.time ?? ""} hours", style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                                const SizedBox(height: 6),
+                                                const Icon(Icons.chat_bubble_outline, color: Colors.orange, size: 18),
                                               ],
                                             ),
-                                          ),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Obx(() {
-                                              bool isLoading = authContollers.acceptBidLoadingMap[index] ?? false;
+                                          ],
+                                        ),
 
-                                              return CustomButton(
-                                                isLoading: isLoading,
-                                                name: "hire".tr,
-                                                onTap: () async {
-                                                  await authContollers.acceptBidController(id: data?.id.toString() ?? "", index: index).then((value) {
-                                                    if (value == true) {
-                                                      Get.off(() => HomeScreen());
-                                                    }
-                                                  });
+                                        const SizedBox(height: 10),
+
+                                        // Media thumbnails
+                                        SingleChildScrollView(
+                                          scrollDirection: Axis.horizontal,
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: List.generate(data?.bidingMedias.length ?? 0, (index) {
+                                              var mediaurl = data?.bidingMedias[index].media;
+
+                                              return GestureDetector(
+                                                onTap: () {
+                                                  var mediaurl = data?.bidingMedias[index].media;
+                                                  if (isVideo(mediaurl ?? "")) {
+                                                    Get.to(() => VideoPlayerScreen(videoUrl: mediaurl ?? ""));
+                                                  } else {
+                                                    Get.to(() => ImageViewerScreen(imageUrl: mediaurl ?? ""));
+                                                  }
                                                 },
-                                                color: AppColors.primaryColor,
-                                                textColor: Colors.white,
-                                                borderRadius: 12,
-                                                isTitleCenter: true,
-                                                width: double.infinity,
+                                                child: Container(
+                                                  margin: const EdgeInsets.only(right: 8),
+                                                  width: 60,
+                                                  height: 60,
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(8),
+                                                    image: !isVideo(mediaurl ?? "") ? DecorationImage(image: NetworkImage(mediaurl ?? ""), fit: BoxFit.cover) : null,
+                                                    color: Colors.grey.shade200,
+                                                  ),
+                                                  child: isVideo(mediaurl ?? "") ? const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30)) : null,
+                                                ),
                                               );
                                             }),
                                           ),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: CustomButton(
-                                              name: "view_profile".tr,
-                                              onTap: () {
-                                                Get.to(() => TechnicianProfileScreen(id: (data?.technicians.id ?? 0).toString()));
-                                              },
-                                              color: Colors.white,
-                                              textColor: AppColors.primaryColor,
-                                              borderColor: AppColors.primaryColor,
-                                              borderRadius: 12,
-                                              isTitleCenter: true,
-                                              width: double.infinity,
-                                            ),
+                                        ),
+
+                                        const SizedBox(height: 12),
+
+                                        // Buttons
+                                        SizedBox(
+                                          width: size.width,
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: CustomButton(
+                                                  // isLoading: isLoading,
+                                                  name: "hire".tr,
+                                                  onTap: () async {
+                                                    await authContollers.acceptBidController(id: data?.id.toString() ?? "", index: index).then((value) {
+                                                      if (value == true) {
+                                                        Get.off(() => HomeScreen());
+                                                      }
+                                                    });
+                                                  },
+                                                  color: AppColors.primaryColor,
+                                                  textColor: Colors.white,
+                                                  borderRadius: 12,
+                                                  isTitleCenter: true,
+                                                  width: double.infinity,
+                                                ),
+                                              ),
+                                              SizedBox(width: 10),
+                                              Expanded(
+                                                child: CustomButton(
+                                                  name: "view_profile".tr,
+                                                  onTap: () {
+                                                    Get.to(() => TechnicianProfileScreen(id: (data?.technicians?.id ?? 0).toString()));
+                                                  },
+                                                  color: Colors.white,
+                                                  textColor: AppColors.primaryColor,
+                                                  borderColor: AppColors.primaryColor,
+                                                  borderRadius: 12,
+                                                  isTitleCenter: true,
+                                                  width: double.infinity,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ],
-                                      ),
-                                    ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 );
                               }),
@@ -164,6 +288,218 @@ class _ViewBidsScreenState extends State<ViewBidsScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+// class PlumberCard extends StatelessWidget {
+//   final String name;
+//   final String title;
+//   final double rating;
+//   final int jobs;
+//   final String price;
+//   final String duration;
+//   final List<String> mediaUrls; // Can contain image or video URLs
+
+//   const PlumberCard({super.key, required this.name, required this.title, required this.rating, required this.jobs, required this.price, required this.duration, required this.mediaUrls});
+
+//   bool isVideo(String url) => url.endsWith('.mp4') || url.endsWith('.mov') || url.endsWith('.avi') || url.contains('video');
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Card(
+//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+//       elevation: 3,
+//       margin: const EdgeInsets.all(12),
+//       child: Padding(
+//         padding: const EdgeInsets.all(12),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             // Top Row (Profile info)
+//             Row(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 const CircleAvatar(radius: 25, backgroundImage: AssetImage('assets/profile.jpg')),
+//                 const SizedBox(width: 12),
+//                 Expanded(
+//                   child: Column(
+//                     crossAxisAlignment: CrossAxisAlignment.start,
+//                     children: [
+//                       Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+//                       Text(name, style: TextStyle(color: Colors.grey.shade700)),
+//                       const SizedBox(height: 4),
+//                       Row(
+//                         children: [
+//                           const Icon(Icons.star, color: Colors.amber, size: 16),
+//                           const SizedBox(width: 4),
+//                           Text('$rating', style: const TextStyle(fontWeight: FontWeight.w500)),
+//                           const SizedBox(width: 6),
+//                           Text('•  $jobs Jobs', style: TextStyle(color: Colors.grey.shade600)),
+//                         ],
+//                       ),
+//                     ],
+//                   ),
+//                 ),
+//                 Column(
+//                   crossAxisAlignment: CrossAxisAlignment.end,
+//                   children: [
+//                     Text(
+//                       'Rs. $price',
+//                       style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 14),
+//                     ),
+//                     Text(duration, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+//                     const SizedBox(height: 6),
+//                     const Icon(Icons.chat_bubble_outline, color: Colors.orange, size: 18),
+//                   ],
+//                 ),
+//               ],
+//             ),
+
+//             const SizedBox(height: 10),
+
+//             // Media thumbnails
+//             Row(
+//               children: mediaUrls.map((url) {
+//                 return GestureDetector(
+//                   onTap: () {
+//                     if (isVideo(url)) {
+//                       Get.to(() => VideoPlayerScreen(videoUrl: url));
+//                     } else {
+//                       Get.to(() => ImageViewerScreen(imageUrl: url));
+//                     }
+//                   },
+//                   child: Container(
+//                     margin: const EdgeInsets.only(right: 8),
+//                     width: 60,
+//                     height: 60,
+//                     decoration: BoxDecoration(
+//                       borderRadius: BorderRadius.circular(8),
+//                       image: !isVideo(url) ? DecorationImage(image: NetworkImage(url), fit: BoxFit.cover) : null,
+//                       color: Colors.grey.shade200,
+//                     ),
+//                     child: isVideo(url) ? const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30)) : null,
+//                   ),
+//                 );
+//               }).toList(),
+//             ),
+
+//             const SizedBox(height: 12),
+
+//             // Buttons
+//             Row(
+//               children: [
+//                 CustomButton(
+//                   isLoading: isLoading,
+//                   name: "hire".tr,
+//                   onTap: () async {
+//                     await authContollers.acceptBidController(id: data?.id.toString() ?? "", index: index).then((value) {
+//                       if (value == true) {
+//                         Get.off(() => HomeScreen());
+//                       }
+//                     });
+//                   },
+//                   color: AppColors.primaryColor,
+//                   textColor: Colors.white,
+//                   borderRadius: 12,
+//                   isTitleCenter: true,
+//                   width: double.infinity,
+//                 ),
+//                 SizedBox(width: 10),
+//                 Expanded(
+//                   child: CustomButton(
+//                     name: "view_profile".tr,
+//                     onTap: () {
+//                       Get.to(() => TechnicianProfileScreen(id: (data?.technicians?.id ?? 0).toString()));
+//                     },
+//                     color: Colors.white,
+//                     textColor: AppColors.primaryColor,
+//                     borderColor: AppColors.primaryColor,
+//                     borderRadius: 12,
+//                     isTitleCenter: true,
+//                     width: double.infinity,
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
+
+class ImageViewerScreen extends StatelessWidget {
+  final String imageUrl;
+  const ImageViewerScreen({super.key, required this.imageUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(backgroundColor: Colors.black),
+      body: Center(child: Image.network(imageUrl, fit: BoxFit.contain)),
+    );
+  }
+}
+
+class VideoPlayerScreen extends StatefulWidget {
+  final String videoUrl;
+  const VideoPlayerScreen({super.key, required this.videoUrl});
+
+  @override
+  State<VideoPlayerScreen> createState() => _VideoPlayerScreenState();
+}
+
+class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
+  late VideoPlayerController _controller;
+  bool isPlaying = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl))
+      ..initialize().then((_) {
+        _controller.play();
+        setState(() {});
+      });
+    _controller.addListener(() {
+      setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(backgroundColor: Colors.black),
+      body: Center(
+        child: _controller.value.isInitialized
+            ? Stack(
+                alignment: Alignment.center,
+                children: [
+                  AspectRatio(aspectRatio: _controller.value.aspectRatio, child: VideoPlayer(_controller)),
+                  GestureDetector(
+                    onTap: () {
+                      if (_controller.value.isPlaying) {
+                        _controller.pause();
+                      } else {
+                        _controller.play();
+                      }
+                      setState(() {});
+                    },
+                    child: Icon(_controller.value.isPlaying ? Icons.pause_circle : Icons.play_circle, color: Colors.white, size: 60),
+                  ),
+                ],
+              )
+            : const CircularProgressIndicator(color: Colors.orange),
       ),
     );
   }

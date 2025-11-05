@@ -70,8 +70,8 @@ class _AllTechniciansScreenState extends State<AllTechniciansScreen> {
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: List.generate(authContollers.biddingListData.value?.biddings.length ?? 0, (index) {
-                        var data = authContollers.biddingListData.value?.biddings[index];
+                      children: List.generate(authContollers.biddingListData.value?.biddings?.length ?? 0, (index) {
+                        var data = authContollers.biddingListData.value?.biddings?[index];
                         return Container(
                           margin: const EdgeInsets.symmetric(vertical: 8),
                           padding: const EdgeInsets.all(12),
@@ -86,24 +86,24 @@ class _AllTechniciansScreenState extends State<AllTechniciansScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   // Avatar
-                                  CircleAvatar(radius: 28, backgroundImage: NetworkImage(data?.technicians.profileMedia ?? "")),
+                                  CircleAvatar(radius: 28, backgroundImage: NetworkImage(data?.technicians?.profileMedia ?? "")),
                                   const SizedBox(width: 12),
                                   // Details
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Row(children: [Text(data?.technicians.categoryName ?? "", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 16))]),
+                                        Row(children: [Text(data?.technicians?.categoryName ?? "", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 16))]),
                                         const SizedBox(height: 0),
                                         Text(
-                                          data?.technicians.name ?? "",
+                                          data?.technicians?.name ?? "",
                                           style: AppTextStyles.boldTextStyle().copyWith(fontSize: 12, color: Colors.black87, fontWeight: FontWeight.w500),
                                         ),
                                         const SizedBox(height: 4),
                                         Row(
                                           children: [
                                             const Icon(Icons.star, color: Colors.amber, size: 16),
-                                            Text("${data?.technicians.rating ?? ""} • ${data?.technicians.totalJobs ?? ""} Jobs", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: Colors.grey[600])),
+                                            Text("${data?.technicians?.rating ?? ""} • ${data?.technicians?.totalJobs ?? ""} Jobs", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: Colors.grey[600])),
                                           ],
                                         ),
                                         const SizedBox(height: 12),
@@ -122,7 +122,7 @@ class _AllTechniciansScreenState extends State<AllTechniciansScreen> {
                                     child: CustomButton(
                                       name: "View Profile",
                                       onTap: () {
-                                        Get.to(() => TechnicianProfileScreen(id: (data?.technicians.id ?? 0).toString()));
+                                        Get.to(() => TechnicianProfileScreen(id: (data?.technicians?.id ?? 0).toString()));
                                       },
                                       color: Colors.white,
                                       textColor: AppColors.primaryColor,

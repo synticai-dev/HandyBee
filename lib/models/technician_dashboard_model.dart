@@ -39,6 +39,8 @@ class Data {
 }
 
 class ActiveJob {
+  String name;
+  bool isbidding;
   int id;
   int userId;
   int categoryId;
@@ -64,6 +66,9 @@ class ActiveJob {
   Client client;
 
   ActiveJob({
+    required this.isbidding,
+
+    required this.name,
     required this.id,
     required this.userId,
     required this.categoryId,
@@ -91,11 +96,14 @@ class ActiveJob {
 
   factory ActiveJob.fromJson(Map<String, dynamic> json) => ActiveJob(
     id: _parseInt(json["id"]),
+    isbidding: json["is_bidding"],
     userId: _parseInt(json["user_id"]),
     categoryId: _parseInt(json["category_id"]),
     packageId: _parseInt(json["package_id"]),
     description: _parseString(json["description"]),
     city: _parseString(json["city"]),
+
+    name: _parseString(json["name"]),
     address: _parseString(json["address"]),
     media: _parseString(json["media"]),
     budget: _parseDouble(json["budget"]),
@@ -116,7 +124,9 @@ class ActiveJob {
   );
 
   Map<String, dynamic> toJson() => {
+    "name": name,
     "id": id,
+    "is_bidding": isbidding,
     "user_id": userId,
     "category_id": categoryId,
     "package_id": packageId,

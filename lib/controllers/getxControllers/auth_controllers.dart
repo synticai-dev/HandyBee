@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
@@ -5,12 +7,15 @@ import 'package:get/get_state_manager/src/simple/get_controllers.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:handy_bee_app/controllers/apis/auth_apis.dart';
 import 'package:handy_bee_app/controllers/utills/snackbar.dart';
+import 'package:handy_bee_app/models/all_jobs_model.dart';
 import 'package:handy_bee_app/models/bidding_list_model.dart';
 import 'package:handy_bee_app/models/categories_model.dart';
+import 'package:handy_bee_app/models/chat_support_model.dart';
 import 'package:handy_bee_app/models/client_jobs_model.dart';
 import 'package:handy_bee_app/models/get_chat_contacts_model.dart';
 import 'package:handy_bee_app/models/job_details_model.dart';
 import 'package:handy_bee_app/models/jobs_by_category_model.dart';
+import 'package:handy_bee_app/models/notification_alert_model.dart';
 import 'package:handy_bee_app/models/notifications_model.dart';
 import 'package:handy_bee_app/models/profile_model.dart';
 import 'package:handy_bee_app/models/skills_model.dart';
@@ -18,9 +23,47 @@ import 'package:handy_bee_app/models/technician_dashboard_model.dart';
 import 'package:handy_bee_app/models/technician_profile_model.dart';
 import 'package:handy_bee_app/models/view_submission_model.dart';
 import 'package:handy_bee_app/models/voucher_details_model.dart';
+import 'package:image_picker/image_picker.dart';
 
 class AuthContollers extends GetxController {
+  final DatabaseReference userStatusRef = FirebaseDatabase.instance.ref().child("user_status");
+
+  Future<void> setUserOnlineStatus(bool isOnline) async {
+    final uid = userProfileData.value?.data?.id.toString();
+    if (uid == null) return;
+
+    await userStatusRef.child(uid).update({"is_online": isOnline, "last_seen": DateTime.now().toIso8601String()});
+
+    if (isOnline) {
+      await markUndeliveredMessagesAsDelivered(uid);
+    }
+  }
+
+  Future<void> markUndeliveredMessagesAsDelivered(String receiverId) async {
+    final DatabaseReference chatsRef = FirebaseDatabase.instance.ref().child("chats");
+
+    final snapshot = await chatsRef.get();
+
+    if (snapshot.exists) {
+      final chatThreads = Map<String, dynamic>.from(snapshot.value as Map);
+
+      for (final chatThreadEntry in chatThreads.entries) {
+        final messages = Map<String, dynamic>.from(chatThreadEntry.value);
+
+        for (final msgEntry in messages.entries) {
+          final msg = Map<String, dynamic>.from(msgEntry.value);
+
+          if (msg['receiver_id'].toString() == receiverId && msg['is_delivered'] == false) {
+            await chatsRef.child(chatThreadEntry.key).child(msgEntry.key).update({"is_delivered": true});
+          }
+        }
+      }
+    }
+  }
+
   RxBool signUpLoading = false.obs;
+
+  RxBool isActivate = true.obs;
   RxBool forgotPasswordLoading = false.obs;
   RxBool changePasswordLoading = false.obs;
   RxBool loginLoading = false.obs;
@@ -76,6 +119,10 @@ class AuthContollers extends GetxController {
   RxString profilePhoto = "".obs;
 
   RxString workSubmissionImage = "".obs;
+
+  RxString supportImagePath = "".obs;
+
+  RxString applyImage = "".obs;
 
   Future<bool> documentVerificationController({required String reportMedia, required String certificateMedia, required String profileMedia, required String idBack, required String idFront}) async {
     try {
@@ -233,6 +280,41 @@ class AuthContollers extends GetxController {
     }
   }
 
+  Rxn<NotificationAlertsModel> notificationAlertData = Rxn<NotificationAlertsModel>();
+  RxBool notificationAlertLoading = false.obs;
+
+  Future notificationAlertsController() async {
+    try {
+      notificationAlertLoading.value = true;
+      var data = await AuthApis().notificationAlertMethod();
+      notificationAlertData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      notificationAlertLoading.value = false;
+    } catch (e) {
+      notificationAlertLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+  }
+
+  RxBool updateNotificationAlertLoading = false.obs;
+
+  Future<bool> updateNotificationAlertsController({required bool wallet, required bool promotion, required bool job}) async {
+    try {
+      updateNotificationAlertLoading.value = true;
+      var data = await AuthApis().updateNotificationAlertMethod(job: job, promotion: promotion, wallet: wallet);
+      notificationAlertData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      updateNotificationAlertLoading.value = false;
+      return notificationAlertData.value?.success ?? true;
+    } catch (e) {
+      updateNotificationAlertLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      return false;
+    }
+  }
+
   Rxn<JobByCategoryModel> jobsByCategoryData = Rxn<JobByCategoryModel>();
 
   RxBool jobsByCategoryIsLoading = false.obs;
@@ -275,19 +357,41 @@ class AuthContollers extends GetxController {
     required String categoryId,
     required String address,
     required String city,
+
+    required String name,
     required String date,
     required String packageId,
     required String startTime,
     required List<Map<String, dynamic>> addOns,
     required String vourcherCode,
-    required String media,
+    required List<XFile> media,
     required String description,
     required String budget,
+    required String estimatedTime,
+    required String gender,
+    required bool isBooking,
   }) async {
     try {
       bookJobIsLoading.value = true;
       // loginLoading.value = true;
-      bool data = await AuthApis().bookJobMethod(addOns: addOns, address: address, city: city, date: date, startTime: startTime, categoryId: categoryId, vourcherCode: vourcherCode, budget: budget, description: description, media: media, packageId: packageId);
+      bool data = await AuthApis().bookJobMethod(
+        name: name,
+        estimatedTime: estimatedTime,
+        gender: gender,
+        isBooking: isBooking,
+
+        addOns: addOns,
+        address: address,
+        city: city,
+        date: date,
+        startTime: startTime,
+        categoryId: categoryId,
+        vourcherCode: vourcherCode,
+        budget: budget,
+        description: description,
+        media: media,
+        packageId: packageId,
+      );
       bookJobIsLoading.value = false;
       return data;
     } catch (e) {
@@ -388,6 +492,92 @@ class AuthContollers extends GetxController {
     }
   }
 
+  RxBool getJobsLoading = false.obs;
+
+  Rxn<JobsListModel> getJobsListData = Rxn<JobsListModel>();
+
+  Future getJobsListController() async {
+    try {
+      getJobsLoading.value = true;
+      // var data =
+      var data = await AuthApis().getJobsListMethod();
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      getJobsListData.value = data;
+      getJobsLoading.value = false;
+    } catch (e) {
+      getJobsLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+  }
+
+  RxBool supportScreenLoading = false.obs;
+
+  Rxn<GetSupportModel> supportScreenData = Rxn<GetSupportModel>();
+
+  RxString chatStatus = ''.obs;
+
+  Future supportScreenController() async {
+    try {
+      supportScreenLoading.value = true;
+      // var data =
+      var data = await AuthApis().supportScreenMethod();
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      supportScreenData.value = data;
+      chatStatus.value = supportScreenData.value?.status ?? "";
+      print('support Screen: ${supportScreenData.value?.status ?? ""}');
+      supportScreenLoading.value = false;
+    } catch (e) {
+      supportScreenLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+  }
+
+  RxBool closeChatLoading = false.obs;
+
+  Future<bool> closeSupportChatController() async {
+    try {
+      closeChatLoading.value = true;
+      // var data =
+      var data = await AuthApis().closeSupportChatMethod();
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      supportScreenData.value = data;
+      chatStatus.value = supportScreenData.value?.status ?? "";
+      print('support Screen: ${supportScreenData.value?.status ?? ""}');
+      closeChatLoading.value = false;
+      return supportScreenData.value!.success;
+    } catch (e) {
+      closeChatLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      return false;
+    }
+  }
+
+  RxBool sendSupportMessageLoading = false.obs;
+
+  Future sendSupportController({required String message, required String media}) async {
+    try {
+      sendSupportMessageLoading.value = true;
+      // var data =
+      var data = await AuthApis().sendSupportMessage(media: media, message: message);
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      supportScreenData.value = data;
+      chatStatus.value = supportScreenData.value?.status ?? "";
+      print('support Screen: ${supportScreenData.value?.status ?? ""}');
+      sendSupportMessageLoading.value = false;
+    } catch (e) {
+      sendSupportMessageLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+  }
+
   RxBool approveSubmissionLoading = false.obs;
 
   Future<bool> approveSubmissionController({required String id}) async {
@@ -409,7 +599,7 @@ class AuthContollers extends GetxController {
 
   RxBool updateJobStatusLoading = false.obs;
 
-  Future<bool> updateJobStatusController({required String id, required String media, required String description, required String status}) async {
+  Future<bool> updateJobStatusController({required String id, required List<XFile> media, required String description, required String status}) async {
     try {
       updateJobStatusLoading.value = true;
       // var data =
@@ -448,11 +638,11 @@ class AuthContollers extends GetxController {
 
   RxBool applyForJobLoading = false.obs;
 
-  Future<bool> applyForJobController({required String id, required String amount, required String message}) async {
+  Future<bool> applyForJobController({required String time, required List<XFile> media, required String id, required String amount, required String message}) async {
     try {
       applyForJobLoading.value = true;
       // var data =
-      bool data = await AuthApis().applyForJobMethod(id: id, amount: amount, message: message);
+      bool data = await AuthApis().applyForJobMethod(media: media, time: time, id: id, amount: amount, message: message);
       // notificationsData.value = data;
       // print("categories are: ${categoriesData.value?.data?[0].name}");
       applyForJobLoading.value = false;
@@ -596,6 +786,51 @@ class AuthContollers extends GetxController {
     }
   }
 
+  RxBool deactivateAccountLoading = false.obs;
+  Future<bool> deactivateAccountController() async {
+    try {
+      deactivateAccountLoading.value = true;
+      bool contactData = await AuthApis().deactivateAccountMethod();
+      print('chat done');
+      deactivateAccountLoading.value = false;
+      return contactData;
+    } catch (e) {
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      deactivateAccountLoading.value = false;
+      return false;
+    }
+  }
+
+  RxBool reactivateAccountLoading = false.obs;
+  Future<bool> reactivateAccountController() async {
+    try {
+      reactivateAccountLoading.value = true;
+      bool contactData = await AuthApis().reactivateAccountMethod();
+      print('chat done');
+      reactivateAccountLoading.value = false;
+      return contactData;
+    } catch (e) {
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      reactivateAccountLoading.value = false;
+      return false;
+    }
+  }
+
+  RxBool deleteAccountLoading = false.obs;
+  Future<bool> deleteAccountController() async {
+    try {
+      deleteAccountLoading.value = true;
+      bool contactData = await AuthApis().deleteAccountMethod();
+      print('chat done');
+      deleteAccountLoading.value = false;
+      return contactData;
+    } catch (e) {
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      deleteAccountLoading.value = false;
+      return false;
+    }
+  }
+
   RxString chatIdFromSendMessage = ''.obs;
 
   RxBool messageSendLoading = false.obs;
@@ -612,35 +847,121 @@ class AuthContollers extends GetxController {
     }
   }
 
+  RxBool addRatingIsLoading = false.obs;
+
+  Future<bool> addRatingController({required String taskId, required String rating, required String review, required List<XFile> media}) async {
+    try {
+      addRatingIsLoading.value = true;
+      bool rated = await AuthApis().rateJobMethod(media: media, rating: rating, review: review, taskId: taskId);
+      print('message sent done');
+      addRatingIsLoading.value = false;
+      return rated;
+    } catch (e) {
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      addRatingIsLoading.value = false;
+      return false;
+    }
+  }
+
+  RxBool requestChatSupportLoading = false.obs;
+
+  Future<bool> sendSupportRequestController({required String media, required String id, required String reason, required String message}) async {
+    try {
+      requestChatSupportLoading.value = true;
+      var request = await AuthApis().sendSupportRequestMethod(media: media, id: id, message: message, reason: reason);
+
+      supportScreenData.value = request;
+      chatStatus.value = supportScreenData.value?.status ?? "";
+
+      requestChatSupportLoading.value = false;
+      return supportScreenData.value?.success ?? false;
+    } catch (e) {
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+      requestChatSupportLoading.value = false;
+      return false;
+    }
+  }
+
   final DatabaseReference dbRef = FirebaseDatabase.instance.ref().child("chats");
   RxInt currentUserId = 0.obs;
-
   RxList<Map<String, dynamic>> messages = <Map<String, dynamic>>[].obs;
-  Future<void>? fetchChatMessages({required String chatThreadId}) {
-    dbRef.child(chatThreadId).onValue.listen((event) {
+
+  StreamSubscription<DatabaseEvent>? _chatSubscription;
+
+  Future<void> fetchChatMessages({required String chatThreadId}) async {
+    // Cancel any old listener first to avoid duplicates
+    await _chatSubscription?.cancel();
+
+    _chatSubscription = dbRef.child(chatThreadId).onValue.listen((event) async {
       final rawData = event.snapshot.value as Map<dynamic, dynamic>?;
 
       if (rawData != null) {
         final fetchedMessages = rawData.entries.map((entry) {
           final msg = Map<String, dynamic>.from(entry.value);
+
           return {
+            "key": entry.key,
             "isSentByMe": msg['sender_id'].toString() == userProfileData.value?.data?.id.toString(),
             "message": msg['message'] ?? '',
             "media": msg['media'] ?? '',
             "media_type": msg['message_type'] ?? 'text',
             "createdAt": msg['created_at'],
-            "time": msg['created_at'].toString().substring(11, 16),
+            "is_read": msg['is_read'] ?? false,
+            "is_delivered": msg['is_delivered'] ?? false,
+            "sender_id": msg['sender_id'],
+            "receiver_id": msg['receiver_id'],
+            "time": msg['created_at'] != null ? msg['created_at'].toString().substring(11, 16) : '',
             "userPic": "assets/images/Ellipse 20.png",
           };
         }).toList();
 
-        // Sort by created_at
         fetchedMessages.sort((a, b) => DateTime.parse(a['createdAt']).compareTo(DateTime.parse(b['createdAt'])));
 
         messages.value = fetchedMessages;
+
+        // ✅ Update delivered messages first
+        _updateDeliveredMessages(chatThreadId, fetchedMessages);
+
+        // ✅ Mark as read only if there are unread messages
+        final hasUnread = fetchedMessages.any((m) => m['receiver_id'].toString() == userProfileData.value?.data?.id.toString() && m['is_read'] == false);
+
+        if (hasUnread) {
+          markMessagesAsRead(chatThreadId);
+        }
       } else {
         messages.clear();
       }
     });
+  }
+
+  Future<void> _updateDeliveredMessages(String chatThreadId, List<Map<String, dynamic>> messages) async {
+    for (var msg in messages) {
+      if (msg['receiver_id'].toString() == userProfileData.value?.data?.id.toString() && msg['is_delivered'] == false) {
+        await dbRef.child(chatThreadId).child(msg['key']).update({"is_delivered": true});
+      }
+    }
+  }
+
+  Future<void> markMessagesAsRead(String chatThreadId) async {
+    final snapshot = await dbRef.child(chatThreadId).get();
+    if (snapshot.exists) {
+      final messagesMap = Map<String, dynamic>.from(snapshot.value as Map);
+      messagesMap.forEach((key, value) {
+        if (value['receiver_id'].toString() == userProfileData.value?.data?.id.toString() && value['is_read'] == false) {
+          dbRef.child(chatThreadId).child(key).update({"is_read": true});
+        }
+      });
+    }
+  }
+
+  void cancelChatListener() {
+    _chatSubscription?.cancel();
+  }
+
+  @override
+  void onClose() {
+    setUserOnlineStatus(false);
+    _chatSubscription?.cancel();
+    super.onClose();
   }
 }

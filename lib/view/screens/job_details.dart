@@ -3,9 +3,11 @@ import 'package:get/get.dart';
 import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
 import 'package:handy_bee_app/controllers/utills/app_colors.dart';
 import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
+import 'package:handy_bee_app/models/job_details_model.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/screens/apply_for_job.dart';
+import 'package:handy_bee_app/view/screens/view_bids_screen.dart';
 import 'package:intl/intl.dart';
 
 class JobDetailsScreen extends StatefulWidget {
@@ -110,17 +112,17 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
 
   /// ---------- Widgets ----------
 
-  Widget _customerJobDetail(task, Size size) {
+  Widget _customerJobDetail(Task task, Size size) {
     return SingleChildScrollView(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_topProfileCard(task), const SizedBox(height: 16), _jobDescriptionCard(task), const SizedBox(height: 10), _budgetCard(task)]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_topProfileCard(task), const SizedBox(height: 16), _jobDescriptionCard(task), SizedBox(height: 10), categoryCard(task), const SizedBox(height: 10), _budgetCard(task)]),
     );
   }
 
-  Widget _customerBookedDetail(task) {
-    return SingleChildScrollView(child: Column(children: [_topProfileCard(task), const SizedBox(height: 16), _packageCard(task), _addOnsCard(task), _paymentSummaryCard(task)]));
+  Widget _customerBookedDetail(Task task) {
+    return SingleChildScrollView(child: Column(children: [_topProfileCard(task), const SizedBox(height: 10), _packageCard(task), _addOnsCard(task), SizedBox(height: 10), categoryCard(task), _paymentSummaryCard(task)]));
   }
 
-  Widget _technicianAvailableJob(task, Size size) {
+  Widget _technicianAvailableJob(Task task, Size size) {
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -128,6 +130,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
           const SizedBox(height: 16),
           _jobDescriptionCard(task),
           const SizedBox(height: 10),
+          categoryCard(task),
+          SizedBox(height: 10),
+
           _budgetCard(task),
           const SizedBox(height: 10),
           widget.isWorking
@@ -164,7 +169,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
 
   /// ---------- Reusable Widgets ----------
 
-  Widget _topProfileCard(task) {
+  Widget _topProfileCard(Task task) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -174,28 +179,92 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       ),
       child: Row(
         children: [
-          CircleAvatar(radius: 24, backgroundImage: NetworkImage(task.client.media ?? "")),
+          CircleAvatar(radius: 24, backgroundImage: NetworkImage(task.client?.media ?? "")),
           const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(task.categoryName ?? "", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              Text(task.client.name ?? "", style: const TextStyle(color: Colors.grey)),
-              Row(
-                children: [
-                  const Icon(Icons.location_on, color: Colors.amber, size: 16),
-                  const SizedBox(width: 4),
-                  Text(task.client.city ?? "", style: const TextStyle(color: Colors.grey)),
-                ],
-              ),
-              Row(
-                children: [
-                  const Icon(Icons.access_time, color: Colors.amber, size: 16),
-                  const SizedBox(width: 4),
-                  Text(DateFormat("MMM d, y • hh:mm a").format(task.time)),
-                ],
-              ),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 5.0),
+                        child: Text(
+                          "${task.name ?? ""} ",
+                          style: AppTextStyles.simpleTextStyle().copyWith(fontWeight: FontWeight.w500, color: AppColors.blackColor, fontSize: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Icon(Icons.person, size: 17, color: AppColors.amberColor),
+
+                    Expanded(
+                      child: Text(" ${task.client?.name ?? ""}", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor, fontSize: 12)),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 2),
+                Row(
+                  children: [
+                    Icon(Icons.star, size: 17, color: AppColors.amberColor),
+
+                    Expanded(
+                      child: Text(" ${task.categoryName}", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor, fontSize: 12)),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 2),
+
+                // Row(
+                //   children: [
+                //     Expanded(
+                //       child: Text(time ?? 'Tomarrow, 2:00 AM', style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+                //     ),
+                //   ],
+                // ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Icon(Icons.location_on, size: 17, color: AppColors.amberColor),
+                    Expanded(
+                      child: Text(" ${task.city ?? 'Model Town'}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 2),
+
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.access_time, size: 17, color: AppColors.amberColor),
+                    Expanded(
+                      child: Text(" ${DateFormat("MMM d, yy • hh:mm a").format(task.createdAt ?? DateTime.now()) ?? "Cash"}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+                    ),
+                  ],
+                ),
+
+                // Text(task.categoryName ?? "", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                // Text(task.client.name ?? "", style: const TextStyle(color: Colors.grey)),
+                // Row(
+                //   children: [
+                //     const Icon(Icons.location_on, color: Colors.amber, size: 16),
+                //     const SizedBox(width: 4),
+                //     Text(task.city ?? "", style: const TextStyle(color: Colors.grey)),
+                //   ],
+                // ),
+                // Row(
+                //   children: [
+                //     const Icon(Icons.access_time, color: Colors.amber, size: 16),
+                //     const SizedBox(width: 4),
+                //     Text(DateFormat("MMM d, y • hh:mm a").format(task.time)),
+                //   ],
+                // ),
+              ],
+            ),
           ),
         ],
       ),
@@ -203,6 +272,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
   }
 
   Widget _jobDescriptionCard(task) {
+    bool isVideo(String url) => url.endsWith('.mp4') || url.endsWith('.mov') || url.endsWith('.avi') || url.contains('video');
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -213,10 +283,43 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.network(task.media ?? "", height: 140, width: double.infinity, fit: BoxFit.cover),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(task.taskMedia.length ?? 0, (index) {
+                var mediaurl = task?.taskMedia[index].media;
+
+                return GestureDetector(
+                  onTap: () {
+                    var mediaurl = task?.taskMedia[index].media;
+                    if (isVideo(mediaurl ?? "")) {
+                      Get.to(() => VideoPlayerScreen(videoUrl: mediaurl ?? ""));
+                    } else {
+                      Get.to(() => ImageViewerScreen(imageUrl: mediaurl ?? ""));
+                    }
+                  },
+                  child: Container(
+                    height: MediaQuery.of(context).size.height * 0.3,
+                    width: MediaQuery.of(context).size.width * 0.7,
+
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      image: !isVideo(mediaurl ?? "") ? DecorationImage(image: NetworkImage(mediaurl ?? ""), fit: BoxFit.cover) : null,
+                      color: Colors.grey.shade200,
+                    ),
+                    child: isVideo(mediaurl ?? "") ? const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30)) : null,
+                  ),
+                );
+              }),
+            ),
           ),
+
+          // ClipRRect(
+          //   borderRadius: BorderRadius.circular(12),
+          //   child: Image.network(task.media ?? "", height: 140, width: double.infinity, fit: BoxFit.cover),
+          // ),
           const SizedBox(height: 10),
           Text("description".tr, style: AppTextStyles.boldTextStyle()),
           Text(task.description ?? "no_description".tr, style: AppTextStyles.simpleTextStyle()),
@@ -233,8 +336,24 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("optional_budget".tr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            Text("Customer Suggested Budget", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(task.categoryName ?? ""), Text("Rs.${task.budget ?? "0"}")]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget categoryCard(task) {
+    return Card(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text("Skill Requirements", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            Row(mainAxisAlignment: MainAxisAlignment.start, children: [Text(task.categoryName ?? "")]),
           ],
         ),
       ),

@@ -12,14 +12,18 @@ class CategoriesModel {
   bool success;
   String message;
   List<Datum> data;
-  BannerModel banner;
+  List<BannerModel> banner;
 
   CategoriesModel({required this.success, required this.message, required this.data, required this.banner});
 
-  factory CategoriesModel.fromJson(Map<String, dynamic> json) =>
-      CategoriesModel(success: json['success'] ?? false, message: json['message'] ?? '', data: (json['data'] as List<dynamic>?)?.map((e) => Datum.fromJson(e as Map<String, dynamic>)).toList() ?? <Datum>[], banner: BannerModel.fromJson(json['banner'] as Map<String, dynamic>));
+  factory CategoriesModel.fromJson(Map<String, dynamic> json) => CategoriesModel(
+    success: json['success'] ?? false,
+    message: json['message'] ?? '',
+    data: (json['data'] as List<dynamic>?)?.map((e) => Datum.fromJson(e as Map<String, dynamic>)).toList() ?? <Datum>[],
+    banner: (json['banner'] as List<dynamic>?)?.map((e) => BannerModel.fromJson(e as Map<String, dynamic>)).toList() ?? <BannerModel>[],
+  );
 
-  Map<String, dynamic> toJson() => {'success': success, 'message': message, 'data': List<dynamic>.from(data.map((x) => x.toJson())), 'banner': banner.toJson()};
+  Map<String, dynamic> toJson() => {'success': success, 'message': message, 'data': List<dynamic>.from(data.map((x) => x.toJson())), 'banner': List<BannerModel>.from(data.map((x) => x.toJson()))};
 }
 
 /// Renamed to BannerModel to avoid conflict with Flutter's Banner widget.

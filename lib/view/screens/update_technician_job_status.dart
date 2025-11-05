@@ -11,6 +11,7 @@ import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_dropdown.dart';
 import 'package:handy_bee_app/view/screens/home_screen.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:video_player/video_player.dart';
 
@@ -101,40 +102,51 @@ class _UpdateTechnicianJobStatusScreenState extends State<UpdateTechnicianJobSta
 
                         Obx(() {
                           return SizedBox(
-                            child: controller.file.value != null
-                                ? controller.isVideo.value
-                                      ? Center(
-                                          child: Container(
-                                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-                                            height: size.height * 0.4,
+                            child: controller.files.isNotEmpty
+                                ? Obx(() {
+                                    return SizedBox(
+                                      height: size.height * 0.4,
+                                      child: ListView.builder(
+                                        scrollDirection: Axis.horizontal,
+                                        itemCount: controller.files.length,
+                                        itemBuilder: (context, index) {
+                                          final file = controller.files[index];
+                                          final isVideo = controller.isVideoList[index];
+                                          final videoController = controller.videoControllers[index];
 
-                                            child: controller.isVideoInitialized.value
-                                                ? Stack(
-                                                    alignment: Alignment.center,
-                                                    children: [
-                                                      AspectRatio(aspectRatio: controller.videoController!.value.aspectRatio, child: VideoPlayer(controller.videoController!)),
-                                                      IconButton(
-                                                        icon: Icon(controller.isPlaying.value ? Icons.pause_circle : Icons.play_circle, size: 50, color: Colors.white),
-                                                        onPressed: controller.togglePlayPause,
-                                                      ),
-                                                    ],
-                                                  )
-                                                : const Center(child: CircularProgressIndicator()),
-                                          ),
-                                        )
-                                      : ClipRRect(
-                                          borderRadius: BorderRadius.circular(12),
-                                          child: Image.file(controller.file.value!, fit: BoxFit.cover, width: double.infinity, height: 250),
-                                        )
-                                : GestureDetector(
-                                    onTap: controller.pickMedia,
-                                    child: DottedBorder(
-                                      options: RoundedRectDottedBorderOptions(
-                                        radius: Radius.circular(12),
-                                        dashPattern: [6, 3],
-                                        strokeWidth: 1, // border thickness
-                                        color: AppColors.blackColor.withOpacity(0.4),
+                                          return Padding(
+                                            padding: const EdgeInsets.only(right: 10),
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(12),
+                                              child: isVideo
+                                                  ? SizedBox(
+                                                      width: 300,
+                                                      child: videoController.value.isInitialized
+                                                          ? Stack(
+                                                              alignment: Alignment.center,
+                                                              children: [
+                                                                AspectRatio(aspectRatio: videoController.value.aspectRatio, child: VideoPlayer(videoController)),
+
+                                                                GestureDetector(
+                                                                  onTap: () {
+                                                                    controller.togglePlayPauseButton(index);
+                                                                  },
+                                                                ),
+                                                              ],
+                                                            )
+                                                          : const Center(child: CircularProgressIndicator()),
+                                                    )
+                                                  : Image.file(file, fit: BoxFit.cover, width: 300, height: double.infinity),
+                                            ),
+                                          );
+                                        },
                                       ),
+                                    );
+                                  })
+                                : GestureDetector(
+                                    onTap: controller.pickMultipleMedia,
+                                    child: DottedBorder(
+                                      options: RoundedRectDottedBorderOptions(radius: const Radius.circular(12), dashPattern: [6, 3], strokeWidth: 1, color: AppColors.blackColor.withOpacity(0.4)),
                                       child: Container(
                                         width: 350,
                                         height: 250,
@@ -142,14 +154,14 @@ class _UpdateTechnicianJobStatusScreenState extends State<UpdateTechnicianJobSta
                                         child: Column(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            Text("upload_photo_or_video".tr, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                            Text("upload_photo_video".tr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                             const SizedBox(height: 5),
-                                            Text("upload_photo_or_video_for_your_service".tr),
+                                            Text("upload_service_media".tr),
                                             const SizedBox(height: 15),
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                                               decoration: BoxDecoration(color: AppColors.textFieldColor, borderRadius: BorderRadius.circular(8)),
-                                              child: Text("upload".tr, style: TextStyle(fontWeight: FontWeight.bold)),
+                                              child: Text("upload".tr, style: const TextStyle(fontWeight: FontWeight.bold)),
                                             ),
                                           ],
                                         ),
@@ -158,12 +170,13 @@ class _UpdateTechnicianJobStatusScreenState extends State<UpdateTechnicianJobSta
                                   ),
                           );
                         }),
+
                         SizedBox(height: size.height * 0.02),
                         Obx(() {
                           return CustomButton(
                             isLoading: authContollers.updateJobStatusLoading.value,
                             onTap: () async {
-                              authContollers.updateJobStatusController(id: widget.id, media: controller.file.value?.path ?? "", description: descriptionController.text, status: selectedStatus ?? "").then((value) {
+                              authContollers.updateJobStatusController(id: widget.id, media: controller.files.map((file) => XFile(file.path)).toList(), description: descriptionController.text, status: selectedStatus ?? "").then((value) {
                                 if (value == true) {
                                   Navigator.pop(context);
                                 }

@@ -4,8 +4,11 @@ import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart'
 import 'package:handy_bee_app/controllers/getxControllers/media_controller.dart';
 import 'package:handy_bee_app/controllers/utills/app_colors.dart';
 import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
+import 'package:handy_bee_app/models/technician_profile_model.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
+import 'package:handy_bee_app/view/screens/chat/chat_conversation.dart';
+import 'package:timeago/timeago.dart' as timeago;
 
 class TechnicianProfileScreen extends StatefulWidget {
   bool isTechnician;
@@ -99,6 +102,27 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
 
                                 /// Availability
                                 Text(authContollers.technicianProfileData.value?.data?.technician?.isOnline == 0 ? "not_available".tr : "available".tr, style: const TextStyle(color: Colors.black54)),
+
+                                const SizedBox(height: 10),
+                                CustomButton(
+                                  name: "Send Message",
+                                  color: AppColors.whiteColor,
+                                  borderColor: AppColors.primaryColor,
+                                  textColor: AppColors.primaryColor,
+                                  onTap: () {
+                                    Get.to(
+                                      () => ChatScreen(
+                                        chatId: authContollers.technicianProfileData.value?.data?.technician?.chatId ?? "",
+                                        imagePic: authContollers.technicianProfileData.value?.data?.technician?.profileMedia ?? "",
+                                        name: authContollers.technicianProfileData.value?.data?.technician?.name ?? "",
+                                        receiverId: (authContollers.technicianProfileData.value?.data?.technician?.userId ?? 0).toString(),
+                                        contactNumber: '',
+                                        isUserAlreadyExsist: false,
+                                      ),
+                                    );
+                                  },
+                                ),
+
                                 const SizedBox(height: 16),
 
                                 /// Response time
@@ -109,6 +133,30 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                                     Text("within_one_hour".tr, style: const TextStyle(color: Colors.black54)),
                                   ],
                                 ),
+                                SizedBox(height: 10),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text("Skills badges".tr, style: const TextStyle(fontWeight: FontWeight.w500)),
+                                    Text(authContollers.technicianProfileData.value?.data?.technician?.categoryName ?? "", style: const TextStyle(color: Colors.black54)),
+                                  ],
+                                ),
+                                SizedBox(height: 10),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text("Languages Spoken".tr, style: const TextStyle(fontWeight: FontWeight.w500)),
+                                    Text(authContollers.technicianProfileData.value?.data?.technician?.language ?? "", style: const TextStyle(color: Colors.black54)),
+                                  ],
+                                ),
+                                SizedBox(height: 10),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text("KYC/ID", style: const TextStyle(fontWeight: FontWeight.w500)),
+                                    Text(authContollers.technicianProfileData.value?.data?.technician?.status ?? "", style: const TextStyle(color: Colors.black54)),
+                                  ],
+                                ),
                                 const SizedBox(height: 16),
 
                                 /// About section
@@ -117,7 +165,10 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                                   child: Text("about".tr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                                 ),
                                 const SizedBox(height: 6),
-                                Text(authContollers.technicianProfileData.value?.data?.technician?.description ?? "", style: const TextStyle(color: Colors.black87, height: 1.4)),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(authContollers.technicianProfileData.value?.data?.technician?.description ?? "", style: const TextStyle(color: Colors.black87, height: 1.4)),
+                                ),
                                 const SizedBox(height: 20),
 
                                 /// Reviews
@@ -131,8 +182,10 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                                   children: List.generate(
                                     authContollers.technicianProfileData.value?.reviews.length ?? 0,
                                     (index) => ReviewTile(
+                                      media: authContollers.technicianProfileData.value?.data?.technician?.profileMedia ?? "https://randomuser.me/api/portraits/women/44.jpg",
+                                      imageUrls: authContollers.technicianProfileData.value?.reviews[index].acceptTaskMedia,
                                       name: authContollers.technicianProfileData.value?.reviews[index].userName ?? "",
-                                      time: "",
+                                      time: authContollers.technicianProfileData.value?.reviews[index].createdAt ?? DateTime.now(),
                                       rating: (authContollers.technicianProfileData.value?.reviews[index].rating ?? 0).toInt(),
                                       review: authContollers.technicianProfileData.value?.reviews[index].reviews ?? "",
                                     ),
@@ -157,14 +210,20 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
 }
 
 class ReviewTile extends StatelessWidget {
-  final String name, time, review;
+  final String name, review;
+  final DateTime? time;
   final int rating;
-  const ReviewTile({super.key, required this.name, required this.time, required this.rating, required this.review});
+  final String media;
+  final List<AcceptTaskMedia>? imageUrls;
+
+  const ReviewTile({super.key, required this.name, required this.time, required this.rating, required this.review, this.imageUrls, required this.media});
 
   @override
   Widget build(BuildContext context) {
+    final timeAgo = timeago.format(time!, locale: 'en_short'); // or 'en', 'fr', etc.
+
     return Card(
-      elevation: 1,
+      elevation: 0.5,
       color: Colors.white,
       margin: const EdgeInsets.symmetric(vertical: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -175,26 +234,50 @@ class ReviewTile extends StatelessWidget {
           children: [
             /// Reviewer info
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const CircleAvatar(radius: 18, backgroundImage: NetworkImage("https://randomuser.me/api/portraits/women/44.jpg")),
+                CircleAvatar(radius: 18, backgroundImage: NetworkImage(media)),
                 const SizedBox(width: 10),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                    Text(time, style: const TextStyle(color: Colors.black54)),
+                    Text(timeAgo, style: const TextStyle(color: Colors.black54, fontSize: 12)),
                   ],
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
 
             /// Rating stars
             Row(children: List.generate(5, (index) => Icon(Icons.star, size: 18, color: index < rating ? Colors.black : Colors.grey[300]))),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
+
+            /// Review images
+            if (imageUrls != null && imageUrls!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: List.generate(
+                      imageUrls?.length ?? 0,
+                      (index) => Container(
+                        margin: const EdgeInsets.only(right: 6),
+                        height: 55,
+                        width: 55,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          image: DecorationImage(image: NetworkImage(imageUrls![index].media!), fit: BoxFit.cover),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
 
             /// Review text
-            Text(review, style: const TextStyle(height: 1.4)),
+            Text(review, style: const TextStyle(height: 1.4, fontSize: 13.5)),
           ],
         ),
       ),

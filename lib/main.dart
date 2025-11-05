@@ -17,6 +17,7 @@ import 'package:handy_bee_app/view/screens/all_jobs_screen.dart';
 import 'package:handy_bee_app/view/screens/all_technicians_screen.dart';
 import 'package:handy_bee_app/view/screens/apply_for_job.dart';
 import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
+import 'package:handy_bee_app/view/screens/delete_account_screen.dart';
 import 'package:handy_bee_app/view/screens/job_details.dart';
 import 'package:handy_bee_app/view/screens/job_screen.dart';
 import 'package:handy_bee_app/view/screens/booking_screen.dart';
@@ -25,12 +26,14 @@ import 'package:handy_bee_app/view/screens/choose_account_screen.dart';
 import 'package:handy_bee_app/view/screens/home_screen.dart';
 import 'package:handy_bee_app/view/screens/language_screen.dart';
 import 'package:handy_bee_app/view/screens/login_screen.dart';
+import 'package:handy_bee_app/view/screens/my_promotions.dart';
 import 'package:handy_bee_app/view/screens/my_task_screen.dart';
 import 'package:handy_bee_app/view/screens/notifiation_screen.dart';
 import 'package:handy_bee_app/view/screens/payment_confirmation_screens/payment_confirmation_screen.dart';
 import 'package:handy_bee_app/view/screens/payment_confirmation_screens/payment_successful_screen.dart';
 import 'package:handy_bee_app/view/screens/payment_method.dart';
 import 'package:handy_bee_app/view/screens/post_job_screen.dart';
+import 'package:handy_bee_app/view/screens/privacy_policy.dart';
 import 'package:handy_bee_app/view/screens/profile_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -38,10 +41,13 @@ import 'package:handy_bee_app/view/screens/splash_screen.dart';
 import 'package:handy_bee_app/view/screens/support_screen.dart';
 import 'package:handy_bee_app/view/screens/technian_profile_screen.dart';
 import 'package:handy_bee_app/view/screens/technician_homescreen.dart';
+import 'package:handy_bee_app/view/screens/terms_and_condition.dart';
 import 'package:handy_bee_app/view/screens/update_technician_job_status.dart';
 import 'package:handy_bee_app/view/screens/upload_task_screen.dart';
 import 'package:handy_bee_app/view/screens/view_status_screen.dart';
 import 'package:permission_handler/permission_handler.dart';
+
+import 'view/screens/chat/chat_conversation.dart';
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
@@ -196,7 +202,7 @@ class _MyAppState extends State<MyApp> {
         locale: widget.languageController.locale, // load saved locale
         fallbackLocale: const Locale('en', 'US'),
         debugShowCheckedModeBanner: false,
-        home: SplashScreen(),
+        home: LoginScreen(),
       ),
     );
   }

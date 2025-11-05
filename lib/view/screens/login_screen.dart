@@ -8,6 +8,7 @@ import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
 import 'package:handy_bee_app/view/screens/home_screen.dart';
 import 'package:handy_bee_app/view/screens/notifiation_screen.dart';
+import 'package:handy_bee_app/view/screens/reactivate_account.dart';
 import 'package:handy_bee_app/view/screens/signup_screen.dart';
 import 'package:handy_bee_app/view/screens/technian_profile_screen.dart';
 import 'forgot_password_screen.dart';
@@ -128,7 +129,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           if (formKey.currentState!.validate()) {
                             await authContollers.loginController(identifier: emailController.text, password: passwordController.text).then((value) {
                               if (value == true) {
-                                Get.off(() => BottomNavScreen());
+                                if (authContollers.isActivate.value) {
+                                  Get.off(() => BottomNavScreen());
+                                } else {
+                                  Get.off(() => ReactivateAccountScreen());
+                                }
                               }
                             });
                           }

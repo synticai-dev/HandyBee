@@ -215,9 +215,10 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
                                         : List.generate(
                                             filteredActive.length,
                                             (index) => _jobCard(
-                                              title: filteredActive[index].categoryName ?? "",
+                                              category: filteredActive[index].categoryName ?? "",
+                                              title: filteredActive[index].name ?? "",
                                               location: filteredActive[index].city ?? "",
-                                              time: DateFormat("MMM d, y • hh:mm a").format(filteredActive[index].time ?? DateTime.now()),
+                                              time: DateFormat("MMM d, yy • hh:mm a").format(filteredActive[index].time ?? DateTime.now()),
                                               price: "Rs.${filteredActive[index].budget}",
                                               status: filteredActive[index].status ?? "",
                                               statusColor: Colors.orange,
@@ -261,20 +262,23 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
                                             (index) => Padding(
                                               padding: const EdgeInsets.symmetric(vertical: 8.0),
                                               child: _jobCard(
-                                                title: filteredSuggestions[index].categoryName ?? "",
+                                                category: filteredSuggestions[index].categoryName ?? "",
+
+                                                title: filteredSuggestions[index].name ?? "",
                                                 location: filteredSuggestions[index].city ?? "",
-                                                time: DateFormat("MMM d, y • hh:mm a").format(filteredSuggestions[index].time ?? DateTime.now()),
+                                                time: DateFormat("MMM d, yy • hh:mm a").format(filteredSuggestions[index].time ?? DateTime.now()),
                                                 price: "Rs.${filteredSuggestions[index].budget}",
-                                                status: filteredSuggestions[index].status ?? "",
-                                                statusColor: Colors.orange,
+                                                status: filteredSuggestions[index].isbidding ? "applied" : filteredSuggestions[index].status ?? "",
+                                                statusColor: filteredSuggestions[index].isbidding ? Colors.green : Colors.orange,
                                                 actions: [
                                                   CustomButton(
                                                     onTap: () {
-                                                      Get.to(() => ApplyForJobScreen(id: (filteredSuggestions[index].id ?? 0).toString()));
+                                                      filteredSuggestions[index].isbidding ? null : Get.to(() => ApplyForJobScreen(id: (filteredSuggestions[index].id ?? 0).toString()));
                                                     },
 
-                                                    name: "apply".tr,
+                                                    name: filteredSuggestions[index].isbidding ? "Already Applied" : "apply".tr,
                                                     textColor: Colors.white,
+                                                    color: filteredSuggestions[index].isbidding ? Colors.green.withOpacity(0.55) : AppColors.primaryColor,
                                                   ),
                                                   CustomButton(
                                                     onTap: () {
@@ -334,7 +338,7 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
     );
   }
 
-  Widget _jobCard({required String title, required String location, required String time, required String price, required String status, required Color statusColor, required List<Widget> actions}) {
+  Widget _jobCard({required String title, required String category, required String location, required String time, required String price, required String status, required Color statusColor, required List<Widget> actions}) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -345,26 +349,92 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Title + Status
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: statusColor.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-                child: Text(status, style: TextStyle(color: statusColor, fontSize: 12)),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 5.0),
+                  child: Text(
+                    "${title ?? ""} ",
+                    style: AppTextStyles.simpleTextStyle().copyWith(fontWeight: FontWeight.w500, color: AppColors.blackColor, fontSize: 12),
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(location),
-          Text(time),
-          const SizedBox(height: 6),
-          Text(price, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-          const SizedBox(height: 8),
+          SizedBox(height: 5),
 
-          // Action buttons
+          Row(
+            children: [
+              Icon(Icons.star, size: 17, color: AppColors.amberColor),
+
+              Expanded(
+                child: Text(" ${category}", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor, fontSize: 12)),
+              ),
+            ],
+          ),
+          SizedBox(height: 2),
+
+          // Row(
+          //   children: [
+          //     Expanded(
+          //       child: Text(time ?? 'Tomarrow, 2:00 AM', style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+          //     ),
+          //   ],
+          // ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Icon(Icons.location_on, size: 17, color: AppColors.amberColor),
+              Expanded(
+                child: Text(" ${location ?? 'Model Town'}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+              ),
+            ],
+          ),
+          SizedBox(height: 2),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.access_time, size: 17, color: AppColors.amberColor),
+              Expanded(
+                child: Text(" ${time ?? "Cash"}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+              ),
+            ],
+          ),
+          SizedBox(height: 2),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.attach_money_rounded, size: 17, color: AppColors.amberColor),
+              Expanded(
+                child: Text(" ${price ?? "Cash"}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+              ),
+            ],
+          ),
+          SizedBox(height: 10),
+
+          // Title + Status
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //   children: [
+          //     Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          //     Container(
+          //       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          //       decoration: BoxDecoration(color: statusColor.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+          //       child: Text(status, style: TextStyle(color: statusColor, fontSize: 12)),
+          //     ),
+          //   ],
+          // ),
+          // const SizedBox(height: 4),
+          // Text(location),
+          // Text(time),
+          // const SizedBox(height: 6),
+          // Text(price, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          // const SizedBox(height: 8),
+
+          // // Action buttons
           Row(
             children: actions
                 .map(

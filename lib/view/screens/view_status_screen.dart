@@ -3,10 +3,13 @@ import 'package:get/get.dart';
 import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
 import 'package:handy_bee_app/controllers/utills/app_colors.dart';
 import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
+import 'package:handy_bee_app/models/view_submission_model.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/file_preview_widget.dart';
 import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
+import 'package:handy_bee_app/view/screens/view_bids_screen.dart';
+import 'package:intl/intl.dart';
 
 class ViewStatusScreen extends StatefulWidget {
   String id;
@@ -18,6 +21,7 @@ class ViewStatusScreen extends StatefulWidget {
 
 class _ViewStatusScreenState extends State<ViewStatusScreen> {
   final AuthContollers authContollers = Get.find();
+  RxInt selectedIndex = 0.obs;
 
   @override
   void initState() {
@@ -72,8 +76,8 @@ class _ViewStatusScreenState extends State<ViewStatusScreen> {
                     final status = authContollers.viewStatusData.value?.data?.status ?? "";
                     final workstatus = authContollers.viewStatusData.value?.data?.workStatus ?? "";
 
-                    final description = authContollers.viewStatusData.value?.data?.description ?? "";
-                    final media = authContollers.viewStatusData.value?.data?.media ?? "";
+                    final description = authContollers.viewStatusData.value?.submission[selectedIndex.value]?.description ?? "";
+                    List<Submission> submission = authContollers.viewStatusData.value?.submission ?? [];
 
                     return authContollers.viewSubmissionLoading.value
                         ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor))
@@ -87,13 +91,42 @@ class _ViewStatusScreenState extends State<ViewStatusScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       // Status Message
-                                      Text("status_message".trParams({"status": workstatus}), style: const TextStyle(fontSize: 14)),
-                                      const SizedBox(height: 10),
+                                      Text("Job Timeline", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
+                                      const SizedBox(height: 12),
+                                      Column(
+                                        children: List.generate(submission.length, (index) {
+                                          return GestureDetector(
+                                            onTap: () {
+                                              selectedIndex.value = index;
+                                            },
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Column(
+                                                  children: [
+                                                    const Icon(Icons.check_circle, color: Colors.green),
+                                                    if (index != submission.length - 1) Container(width: 2, height: 30, color: Colors.grey.shade300),
+                                                  ],
+                                                ),
+                                                const SizedBox(width: 10),
+                                                Expanded(
+                                                  child: Padding(
+                                                    padding: EdgeInsets.only(top: 4),
+                                                    child: Text('${submission[index].name} • ${DateFormat("MMM d • hh:mm a").format(submission[index].createdAt!)}', style: TextStyle(fontSize: 16, fontWeight: selectedIndex.value == index ? FontWeight.w600 : FontWeight.normal)),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        }),
+                                      ),
+                                      const SizedBox(height: 12),
 
                                       description == ""
                                           ? SizedBox()
                                           : // Description
                                             Container(
+                                              width: size.width,
                                               decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(12)),
                                               child: Padding(
                                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -104,8 +137,7 @@ class _ViewStatusScreenState extends State<ViewStatusScreen> {
                                       const SizedBox(height: 10),
 
                                       // File Preview
-                                      media == "" ? SizedBox() : FilePreviewWidget(filePath: media, fileName: "requirements".tr, fileSizeKb: 867),
-
+                                      submission[selectedIndex.value].submissionMedia == [] ? SizedBox() : _jobDescriptionCard(submission, selectedIndex.value),
                                       const SizedBox(height: 10),
 
                                       // Approve Button
@@ -137,6 +169,54 @@ class _ViewStatusScreenState extends State<ViewStatusScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _jobDescriptionCard(List<Submission> submissions, int index) {
+    bool isVideo(String url) => url.endsWith('.mp4') || url.endsWith('.mov') || url.endsWith('.avi') || url.contains('video');
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(submissions[index].submissionMedia.length ?? 0, (subindex) {
+                var mediaurl = submissions[index].submissionMedia[subindex];
+
+                return GestureDetector(
+                  onTap: () {
+                    if (isVideo(mediaurl ?? "")) {
+                      Get.to(() => VideoPlayerScreen(videoUrl: mediaurl ?? ""));
+                    } else {
+                      Get.to(() => ImageViewerScreen(imageUrl: mediaurl ?? ""));
+                    }
+                  },
+                  child: Container(
+                    height: MediaQuery.of(context).size.height * 0.3,
+                    width: MediaQuery.of(context).size.width * 0.7,
+
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      image: !isVideo(mediaurl ?? "") ? DecorationImage(image: NetworkImage(mediaurl ?? ""), fit: BoxFit.cover) : null,
+                      color: Colors.grey.shade200,
+                    ),
+                    child: isVideo(mediaurl ?? "") ? const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30)) : null,
+                  ),
+                );
+              }),
+            ),
+          ),
+        ],
       ),
     );
   }

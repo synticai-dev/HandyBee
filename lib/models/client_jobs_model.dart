@@ -25,6 +25,7 @@ class ClientJobsModel {
 }
 
 class Job {
+  String name;
   int id;
   int userId;
   int categoryId;
@@ -44,13 +45,15 @@ class Job {
   int totalPackages;
   String skillName;
   String categoryName;
-  int rating;
+  dynamic rating;
   List<TaskPackage> taskPackages;
   List<AllAddon> allAddons;
   Client client;
 
   Job({
     required this.id,
+
+    required this.name,
     required this.userId,
     required this.categoryId,
     required this.packageId,
@@ -81,6 +84,8 @@ class Job {
     categoryId: json["category_id"] ?? 0,
     packageId: json["package_id"] ?? 0,
     description: json["description"],
+
+    name: json["name"] ?? "",
     city: json["city"] ?? "",
     address: json["address"] ?? "",
     media: json["media"],
@@ -102,6 +107,7 @@ class Job {
   );
 
   Map<String, dynamic> toJson() => {
+    "name": name,
     "id": id,
     "user_id": userId,
     "category_id": categoryId,

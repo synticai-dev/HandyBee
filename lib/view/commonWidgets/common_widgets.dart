@@ -23,6 +23,7 @@ class CommonWidgets {
     required Size mediaQuerySize,
     required String image,
     String? title,
+    String? category,
     String? time,
     String? location,
     String? cash,
@@ -60,7 +61,7 @@ class CommonWidgets {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     flex: 2,
@@ -86,10 +87,27 @@ class CommonWidgets {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(title ?? 'House Cleaning', style: AppTextStyles.boldTextStyle().copyWith(color: AppColors.blackColor, fontSize: 13)),
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 5.0),
+                                child: Text(
+                                  "${title ?? ""} ",
+                                  style: AppTextStyles.simpleTextStyle().copyWith(fontWeight: FontWeight.w500, color: AppColors.blackColor, fontSize: 12),
+                                ),
+                              ),
                             ),
                           ],
                         ),
+                        Row(
+                          children: [
+                            Icon(Icons.star, size: 17, color: AppColors.amberColor),
+
+                            Expanded(
+                              child: Text(" ${category}", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor, fontSize: 12)),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 2),
+
                         // Row(
                         //   children: [
                         //     Expanded(
@@ -100,17 +118,20 @@ class CommonWidgets {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Icon(Icons.location_on, color: AppColors.amberColor),
+                            Icon(Icons.location_on, size: 17, color: AppColors.amberColor),
                             Expanded(
-                              child: Text(location ?? 'Model Town', style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+                              child: Text(" ${location ?? 'Model Town'}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
                             ),
                           ],
                         ),
+                        SizedBox(height: 2),
+
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.access_time, color: AppColors.amberColor),
+                            Icon(Icons.access_time, size: 17, color: AppColors.amberColor),
                             Expanded(
-                              child: Text(cash ?? 'Cash', style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+                              child: Text(" ${cash ?? "Cash"}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
                             ),
                           ],
                         ),
