@@ -7,13 +7,20 @@ import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
 import 'package:handy_bee_app/models/technician_profile_model.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
+import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
+import 'package:handy_bee_app/view/screens/broadcast_screen.dart';
 import 'package:handy_bee_app/view/screens/chat/chat_conversation.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 class TechnicianProfileScreen extends StatefulWidget {
+  String? bidId;
+
+  String? status;
+  bool isBroadcastBid;
   bool isTechnician;
+
   final String id;
-  TechnicianProfileScreen({super.key, required this.id, this.isTechnician = false});
+  TechnicianProfileScreen({super.key, required this.id, this.isTechnician = false, this.isBroadcastBid = false, this.bidId, this.status});
 
   @override
   State<TechnicianProfileScreen> createState() => _TechnicianProfileScreenState();
@@ -30,6 +37,7 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
   final RxList<String> selectedAddOns = <String>[].obs;
   var selectedCategory = RxnString();
 
+  RxInt selectedvalue = 2.obs;
   AuthContollers authContollers = Get.find();
 
   @override
@@ -194,7 +202,41 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                                 const SizedBox(height: 10),
 
                                 /// Hire button
-                                widget.isTechnician ? SizedBox() : CustomButton(name: "hire".tr, textColor: AppColors.whiteColor),
+                                widget.isTechnician
+                                    ? SizedBox()
+                                    : widget.isBroadcastBid
+                                    ? Column(
+                                        children: [
+                                          CustomButton(
+                                            isLoading: selectedvalue.value == 0 && authContollers.acceptRejectBroadcastJobLoading.value ? true : false,
+                                            onTap: () async {
+                                              selectedvalue.value = 0;
+
+                                              await authContollers.acceptRejectBroadcastBidController(id: widget.bidId ?? "", status: "accepted").then((value) {
+                                                Get.off(() => BottomNavScreen());
+                                              });
+                                            },
+                                            name: "hire".tr,
+                                            textColor: AppColors.whiteColor,
+                                          ),
+                                          SizedBox(height: 10),
+                                          CustomButton(
+                                            isLoading: selectedvalue.value == 1 && authContollers.acceptRejectBroadcastJobLoading.value ? true : false,
+                                            onTap: () async {
+                                              selectedvalue.value = 1;
+                                              await authContollers.acceptRejectBroadcastBidController(id: widget.bidId ?? "", status: "rejected").then((value) {
+                                                Get.off(() => BroadCastScreen());
+                                              });
+                                            },
+
+                                            name: "Rebroadcast job",
+                                            textColor: AppColors.primaryColor,
+                                            color: AppColors.whiteColor,
+                                            borderColor: AppColors.primaryColor,
+                                          ),
+                                        ],
+                                      )
+                                    : CustomButton(onTap: () async {}, name: "hire".tr, textColor: AppColors.whiteColor),
                               ],
                             ),
                           ),

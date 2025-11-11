@@ -13,6 +13,7 @@ import 'package:handy_bee_app/models/bidding_list_model.dart';
 import 'package:handy_bee_app/models/categories_model.dart';
 import 'package:handy_bee_app/models/chat_support_model.dart';
 import 'package:handy_bee_app/models/client_jobs_model.dart';
+import 'package:handy_bee_app/models/get_broadcast_job_model.dart';
 import 'package:handy_bee_app/models/get_chat_contacts_model.dart';
 import 'package:handy_bee_app/models/job_details_model.dart';
 import 'package:handy_bee_app/models/jobs_by_category_model.dart';
@@ -22,6 +23,7 @@ import 'package:handy_bee_app/models/profile_model.dart';
 import 'package:handy_bee_app/models/skills_model.dart';
 import 'package:handy_bee_app/models/technician_dashboard_model.dart';
 import 'package:handy_bee_app/models/technician_profile_model.dart';
+import 'package:handy_bee_app/models/view_broadcast_job_bid_model.dart';
 import 'package:handy_bee_app/models/view_submission_model.dart';
 import 'package:handy_bee_app/models/voucher_details_model.dart';
 import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
@@ -1027,6 +1029,30 @@ class AuthApis {
     return false;
   }
 
+  Future<bool> applyForBroadcastJob({required String id}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$applyBroadcastJobEp");
+    print('step1');
+
+    var body = jsonEncode({"task_id": id});
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var response = await http.post(url, headers: headers, body: body);
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showSuccessSnackbar(decodedBody["message"]);
+
+      return decodedBody["success"];
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody["message"]}");
+      print(response.body);
+    }
+    return false;
+  }
+
   Future<bool> changeLanguage({required String language}) async {
     var tokenn = await MySharedPreferences.getString(token);
     final url = Uri.parse("$baseUrl$changeLanguageEp");
@@ -1069,6 +1095,36 @@ class AuthApis {
         // await MySharedPreferences.setString(token, decodedBody['token']);
 
         var data = clientJobsModelFromJson(response.body);
+        return data;
+      } else {
+        var decodedBody = jsonDecode(response.body);
+
+        showErrorSnackbar(decodedBody["message"]);
+      }
+    } catch (e) {
+      showErrorSnackbar(e.toString());
+      print(e);
+    }
+  }
+
+  Future getBroadcastJobsMethod() async {
+    try {
+      final url = Uri.parse("$baseUrl$getBroadcastJobsEp");
+      var tokeen = await MySharedPreferences.getString(token);
+
+      final headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $tokeen", // Include Bearer token here
+      };
+      // var body = {"email": email};
+      var response = await http.get(url, headers: headers);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        var decodedBody = jsonDecode(response.body);
+
+        print(decodedBody);
+        // await MySharedPreferences.setString(token, decodedBody['token']);
+
+        var data = getBroadcastJobModelFromJson(response.body);
         return data;
       } else {
         var decodedBody = jsonDecode(response.body);
@@ -1399,6 +1455,61 @@ class AuthApis {
         print(decodedBody);
         showErrorSnackbar('Something went wrong');
 
+        return false;
+      }
+    } catch (e) {
+      showErrorSnackbar(e.toString());
+      print(e);
+      return false;
+    }
+  }
+
+  Future viewBidsBroadcastJobsMethod({required String id}) async {
+    try {
+      final url = Uri.parse("$baseUrl$broadcastBidEp");
+      var tokenn = await MySharedPreferences.getString(token);
+
+      final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+      var body = jsonEncode({"id": id});
+      // var body = {"email": email};
+      var response = await http.post(url, headers: headers, body: body);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        var decodedBody = jsonDecode(response.body);
+
+        print(decodedBody);
+        var data = viewBroadcastJobBidModelFromJson(response.body);
+        return data;
+      } else {
+        var decodedBody = jsonDecode(response.body);
+
+        // showErrorSnackbar(decodedBody["message"]);
+      }
+    } catch (e) {
+      showErrorSnackbar(e.toString());
+      print(e);
+    }
+  }
+
+  Future<bool> broadcastAcceptRejectBid({required String id, required String status}) async {
+    try {
+      final url = Uri.parse("$baseUrl$acceptRejectBroadcastApi");
+      var tokenn = await MySharedPreferences.getString(token);
+
+      final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+      var body = jsonEncode({"id": id, "status": status});
+      // var body = {"email": email};
+      var response = await http.post(url, headers: headers, body: body);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        var decodedBody = jsonDecode(response.body);
+        showSuccessSnackbar(decodedBody["message"]);
+
+        return decodedBody["success"];
+      } else {
+        var decodedBody = jsonDecode(response.body);
+
+        showErrorSnackbar(decodedBody["message"]);
         return false;
       }
     } catch (e) {

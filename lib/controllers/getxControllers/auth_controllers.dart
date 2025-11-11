@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/src/simple/get_controllers.dart';
@@ -12,6 +13,7 @@ import 'package:handy_bee_app/models/bidding_list_model.dart';
 import 'package:handy_bee_app/models/categories_model.dart';
 import 'package:handy_bee_app/models/chat_support_model.dart';
 import 'package:handy_bee_app/models/client_jobs_model.dart';
+import 'package:handy_bee_app/models/get_broadcast_job_model.dart';
 import 'package:handy_bee_app/models/get_chat_contacts_model.dart';
 import 'package:handy_bee_app/models/job_details_model.dart';
 import 'package:handy_bee_app/models/jobs_by_category_model.dart';
@@ -21,6 +23,7 @@ import 'package:handy_bee_app/models/profile_model.dart';
 import 'package:handy_bee_app/models/skills_model.dart';
 import 'package:handy_bee_app/models/technician_dashboard_model.dart';
 import 'package:handy_bee_app/models/technician_profile_model.dart';
+import 'package:handy_bee_app/models/view_broadcast_job_bid_model.dart';
 import 'package:handy_bee_app/models/view_submission_model.dart';
 import 'package:handy_bee_app/models/voucher_details_model.dart';
 import 'package:image_picker/image_picker.dart';
@@ -655,6 +658,105 @@ class AuthContollers extends GetxController {
     return false;
   }
 
+  RxBool applyForBroadCastJobLoading = false.obs;
+
+  Future<bool> applyForBroadcastJobController({required String id}) async {
+    try {
+      applyForBroadCastJobLoading.value = true;
+      // var data =
+      bool data = await AuthApis().applyForBroadcastJob(id: id);
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      applyForBroadCastJobLoading.value = false;
+      return data;
+    } catch (e) {
+      applyForBroadCastJobLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+    return false;
+  }
+
+  Rxn<ViewBroadcastJobBidModel> viewBroadcastBidData = Rxn<ViewBroadcastJobBidModel>();
+
+  RxBool viewBroadcastbidLoading = false.obs;
+
+  Future<bool> viewBroadcastBidController({required String id}) async {
+    try {
+      viewBroadcastbidLoading.value = true;
+      // var data =
+      var data = await AuthApis().viewBidsBroadcastJobsMethod(id: id);
+      viewBroadcastBidData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      viewBroadcastbidLoading.value = false;
+      return viewBroadcastBidData.value?.success ?? true;
+    } catch (e) {
+      viewBroadcastbidLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+    return false;
+  }
+
+  RxBool acceptRejectBroadcastJobLoading = false.obs;
+
+  Future<bool> acceptRejectBroadcastBidController({required String id, required String status}) async {
+    try {
+      acceptRejectBroadcastJobLoading.value = true;
+      // var data =
+      bool data = await AuthApis().broadcastAcceptRejectBid(id: id, status: status);
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      acceptRejectBroadcastJobLoading.value = false;
+      return data;
+    } catch (e) {
+      acceptRejectBroadcastJobLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+    return false;
+  }
+
+  Rxn<GetBroadcastJobModel> myBroadcastJob = Rxn<GetBroadcastJobModel>();
+
+  RxBool loadingMyBroadcast = false.obs;
+
+  Future<bool> myBroadcastController() async {
+    try {
+      loadingMyBroadcast.value = true;
+      // var data =
+      var data = await AuthApis().getBroadcastJobsMethod();
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      myBroadcastJob.value = data;
+      loadingMyBroadcast.value = false;
+      return myBroadcastJob.value?.success ?? true;
+    } catch (e) {
+      loadingMyBroadcast.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+    return false;
+  }
+
+  RxBool broadCastJobLoading = false.obs;
+
+  Future<bool> broadcastJobsController() async {
+    try {
+      broadCastJobLoading.value = true;
+      // var data =
+      bool data = await AuthApis().getBroadcastJobsMethod();
+      // notificationsData.value = data;
+      // print("categories are: ${categoriesData.value?.data?[0].name}");
+      broadCastJobLoading.value = false;
+      return data;
+    } catch (e) {
+      broadCastJobLoading.value = false;
+
+      showErrorSnackbar("unexpected error occurred :${e.toString()}");
+    }
+    return false;
+  }
+
   Rxn<BiddingListModel> biddingListData = Rxn<BiddingListModel>();
   RxBool biddingListLoading = false.obs;
 
@@ -952,6 +1054,73 @@ class AuthContollers extends GetxController {
         }
       });
     }
+  }
+
+  final DatabaseReference newdbRef = FirebaseDatabase.instanceFor(app: Firebase.app(), databaseURL: 'https://ar-weather-app-aa15b-default-rtdb.firebaseio.com/').ref();
+
+  RxList<Map<String, dynamic>> categoryData = <Map<String, dynamic>>[].obs;
+
+  fetchCategoryData(String categoryId) {
+    print('🔍 Fetching data for categoryId: $categoryId ...');
+
+    newdbRef
+        .child("categories")
+        .child(categoryId)
+        .onValue
+        .listen(
+          (event) {
+            if (event.snapshot.exists && event.snapshot.value != null) {
+              final Map data = Map<String, dynamic>.from(event.snapshot.value as Map);
+              final List<Map<String, dynamic>> loadedData = [];
+
+              data.forEach((key, value) {
+                loadedData.add(Map<String, dynamic>.from(value));
+              });
+
+              categoryData.assignAll(loadedData);
+
+              print('✅ Data fetched successfully for categoryId: $categoryId');
+              print('📦 Raw Data: ${event.snapshot.value}');
+            } else {
+              print('⚠️ No data found for categoryId: $categoryId');
+              categoryData.clear();
+            }
+          },
+          onError: (error) {
+            print('❌ Firebase error while fetching categoryId: $categoryId');
+            print(error);
+          },
+        );
+  }
+
+  final DatabaseReference _dbRef = FirebaseDatabase.instance.ref().child('categories');
+
+  RxBool taskExists = false.obs;
+  RxBool jobCheckLoading = false.obs;
+
+  StreamSubscription<DatabaseEvent>? listener;
+
+  /// Watch specific category & task in real-time
+  watchTaskExistence({required String categoryId, required String taskId}) {
+    // Cancel any previous listener
+    listener?.cancel();
+
+    jobCheckLoading.value = true;
+
+    final ref = _dbRef.child(categoryId).child(taskId);
+
+    listener = ref.onValue.listen(
+      (event) {
+        jobCheckLoading.value = false;
+        taskExists.value = event.snapshot.exists;
+        viewBroadcastBidController(id: (myBroadcastJob.value?.data?.id ?? 0).toString());
+        print("Realtime update → task exists: ${event.snapshot.exists}");
+      },
+      onError: (error) {
+        jobCheckLoading.value = false;
+        print("Error watching task existence: $error");
+      },
+    );
   }
 
   void cancelChatListener() {

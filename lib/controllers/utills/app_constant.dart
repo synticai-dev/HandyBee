@@ -1,6 +1,6 @@
 String currentLocation = "ChKv81dlKY0rC1X6jpC2";
 String token = 'token';
-String baseUrl = "https://5035e33b16ac.ngrok-free.app";
+String baseUrl = "https://4b3ea18cde4e.ngrok-free.app";
 String changeForgotPassword = "/api/change_forgot_password";
 String changePasswordEp = "ChKv81dlKY0rC1X6jpC2";
 String forgetPassword = "/api/change_password";
@@ -23,10 +23,16 @@ String getCategoriesEp = "/api/categories";
 String notificationAlertsEp = "/api/notifications_types";
 
 String updateNotificationAlertsEp = "/api/update_notifications_types";
+
+String broadcastBidEp = "/api/broadcast_bid";
+
+String acceptRejectBroadcastApi = "/api/change_broadcast_status";
 String getProfileDataEp = "/api/profile";
 String getNotificationsEp = "/api/notifications";
 String getTechnicianDashBoardEp = "/api/technician_dashboard";
 String getClientJobsEp = "/api/get_client_jobs";
+
+String getBroadcastJobsEp = "/api/my_broadcast";
 String logoutEp = "/api/logout";
 String categoryJobsEp = "/api/job_by_category";
 String googleCheckDataEp = "/api/google_login";
@@ -46,6 +52,8 @@ String getTransactionsEp = "/api/all_transactions";
 String leaderBoardEp = "/api/leaderboard";
 String acceptBidEp = "/api/accept_bid";
 String changeLanguageEp = "/api/change_language";
+
+String applyBroadcastJobEp = "/api/apply_broadcast";
 String allChallenges = "/api/all_challenges";
 String getSponsoredDashBoadEp = "/api/sponsor_dashboard";
 String getBadgePageDataEp = "/api/my_badge_page";
