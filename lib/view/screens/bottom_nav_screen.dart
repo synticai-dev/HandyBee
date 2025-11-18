@@ -14,7 +14,12 @@ import 'package:handy_bee_app/view/screens/my_task_screen.dart';
 import 'package:handy_bee_app/view/screens/post_job_screen.dart';
 import 'package:handy_bee_app/view/screens/profile_screen.dart';
 
-class BottomNavScreen extends StatelessWidget {
+class BottomNavScreen extends StatefulWidget {
+  @override
+  State<BottomNavScreen> createState() => _BottomNavScreenState();
+}
+
+class _BottomNavScreenState extends State<BottomNavScreen> {
   var selectedIndex = 0.obs;
 
   void changeTabIndex(int index) {
@@ -39,19 +44,19 @@ class BottomNavScreen extends StatelessWidget {
           items: [
             BottomNavigationBarItem(
               icon: SvgPicture.asset('assets/svgs/home_icon_hanybee.svg', color: selectedIndex.value == 0 ? AppColors.blueColor : Colors.grey),
-              label: 'Home',
+              label: 'home'.tr,
             ),
             BottomNavigationBarItem(
               icon: SvgPicture.asset('assets/svgs/my_task.svg', color: selectedIndex.value == 1 ? AppColors.blueColor : null),
-              label: 'My Task',
+              label: 'my_task'.tr,
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.chat_outlined, color: selectedIndex.value == 2 ? AppColors.blueColor : null),
-              label: 'Chat',
+              label: 'chat'.tr,
             ),
             BottomNavigationBarItem(
               icon: SvgPicture.asset('assets/svgs/profile_icon.svg', color: selectedIndex.value == 3 ? AppColors.blueColor : null),
-              label: 'Profile',
+              label: 'profile'.tr,
             ),
           ],
         ),

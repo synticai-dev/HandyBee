@@ -36,17 +36,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   callMethods() async {
     await authContollers.getUserProfileDataController();
+    await AuthApis().sendFcmMethod();
+
     await authContollers.supportScreenController();
 
     await authContollers.setUserOnlineStatus(true);
-
-    await AuthApis().sendFcmMethod();
   }
 
   @override
   Widget build(BuildContext context) {
-    authContollers.supportScreenController();
-
     Size size = MediaQuery.of(context).size;
     return Scaffold(
       body: SafeArea(
@@ -72,34 +70,42 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text("welcome".tr, style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 13)),
                             SizedBox(height: 4.h),
                             Obx(() {
-                              return Text(
-                                authContollers.userProfileData.value?.data?.name ?? "",
-                                style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 20.sp),
+                              return SizedBox(
+                                width: size.width * 0.65,
+                                child: Text(
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  authContollers.userProfileData.value?.data?.name ?? "",
+                                  style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 20.sp),
+                                ),
                               );
                             }),
                           ],
                         ),
                         Row(
                           children: [
-                            Container(
-                              height: 35,
-                              width: 35,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
+                            Obx(() {
+                              return Container(
+                                height: 35,
+                                width: 35,
+                                clipBehavior: Clip.antiAliasWithSaveLayer,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
 
-                                border: Border.all(color: Colors.white),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: CachedNetworkImage(
-                                  imageUrl: authContollers.userProfileData.value?.data?.name ?? "https://www.shutterstock.com/image-photo/close-head-shot-portrait-preppy-260nw-1433809418.jpg",
-                                  fit: BoxFit.cover,
-                                  placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                                  errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                                  border: Border.all(color: Colors.white),
                                 ),
-                              ),
-                            ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: CachedNetworkImage(
+                                    imageUrl: authContollers.userProfileData.value?.data?.media ?? "https://media.istockphoto.com/id/2212478721/vector/minimalistic-grey-silhouette-of-unidentified-man.jpg?s=612x612&w=0&k=20&c=Dw0xLhcc8a2opQYXMjqyTnNjRMmqMc860KUSvE5oAec=",
+                                    fit: BoxFit.cover,
+                                    placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                    errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                                  ),
+                                ),
+                              );
+                            }),
                             SizedBox(width: size.width * 0.02),
                             GestureDetector(
                               onTap: () {

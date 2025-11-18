@@ -42,6 +42,7 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
     activeJobs.value = authContollers.technicianDashboardData.value?.data.activeJobs;
     suggestionJobs.value = authContollers.technicianDashboardData.value?.data.suggestions;
     await authContollers.getTechnicianProfileController(id: authContollers.userProfileData.value?.data?.technicianId);
+    await authContollers.setUserOnlineStatus(true);
   }
 
   @override
@@ -88,12 +89,17 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
                             children: [
                               Text("welcome".tr, style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 13)),
                               SizedBox(height: 4.h),
-                              Obx(() {
-                                return Text(
-                                  technicianData.value?.name ?? "loading".tr,
-                                  style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 20.sp),
-                                );
-                              }),
+                              SizedBox(
+                                width: size.width * 0.65,
+                                child: Obx(() {
+                                  return Text(
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    technicianData.value?.name ?? "loading".tr,
+                                    style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontSize: 20.sp),
+                                  );
+                                }),
+                              ),
                             ],
                           ),
                           Row(
@@ -119,7 +125,7 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(12),
                                       child: CachedNetworkImage(
-                                        imageUrl: (technicianData.value?.profileMedia ?? "https://www.shutterstock.com/image-photo/close-head-shot-portrait-preppy-260nw-1433809418.jpg"),
+                                        imageUrl: (technicianData.value?.profileMedia ?? "https://media.istockphoto.com/id/2212478721/vector/minimalistic-grey-silhouette-of-unidentified-man.jpg?s=612x612&w=0&k=20&c=Dw0xLhcc8a2opQYXMjqyTnNjRMmqMc860KUSvE5oAec="),
                                         fit: BoxFit.cover,
                                         placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
                                         errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
@@ -276,13 +282,13 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
                                                       filteredSuggestions[index].isbidding ? null : Get.to(() => ApplyForJobScreen(id: (filteredSuggestions[index].id ?? 0).toString()));
                                                     },
 
-                                                    name: filteredSuggestions[index].isbidding ? "Already Applied" : "apply".tr,
+                                                    name: filteredSuggestions[index].isbidding ? "already_applied".tr : "apply".tr,
                                                     textColor: Colors.white,
                                                     color: filteredSuggestions[index].isbidding ? Colors.green.withOpacity(0.55) : AppColors.primaryColor,
                                                   ),
                                                   CustomButton(
                                                     onTap: () {
-                                                      Get.to(() => JobDetailsScreen(isTechnician: true, jobId: (filteredSuggestions[index].id ?? 0).toString()));
+                                                      Get.to(() => JobDetailsScreen(isAlreadyApplied: filteredSuggestions[index].isbidding, isTechnician: true, jobId: (filteredSuggestions[index].id ?? 0).toString()));
                                                     },
                                                     name: "view_details".tr,
                                                     textColor: AppColors.primaryColor,

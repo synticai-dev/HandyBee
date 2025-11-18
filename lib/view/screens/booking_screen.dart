@@ -10,13 +10,16 @@ import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_dropdown.dart';
 import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
+import 'package:handy_bee_app/view/screens/broadcast_screen.dart';
 import 'package:handy_bee_app/view/screens/home_screen.dart';
 import 'package:intl/intl.dart';
 
 class BookCleaningScreen extends StatefulWidget {
   int index;
   String categoryId;
-  BookCleaningScreen({super.key, required this.index, required this.categoryId});
+  String? technicianId;
+  bool? isRehire;
+  BookCleaningScreen({super.key, required this.index, required this.categoryId, this.technicianId, this.isRehire = false});
 
   @override
   State<BookCleaningScreen> createState() => _BookCleaningScreenState();
@@ -92,14 +95,18 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                   child: Row(
                     children: [
-                      Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                      Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                       Expanded(
-                        flex: 5,
-                        child: Text(
-                          "Book Cleaning",
-                          style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                        child: Center(
+                          child: FittedBox(
+                            child: Text(
+                              "booking_screen".tr,
+                              style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                            ),
+                          ),
                         ),
                       ),
+                      Expanded(child: SizedBox()),
                     ],
                   ),
                 ),
@@ -116,10 +123,10 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           /// Checkout
-                          Text("Checkout", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
+                          Text("checkout".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
                           const SizedBox(height: 12),
                           CustomField(
-                            text: "Enter job title",
+                            text: "enter_job_title".tr,
                             controller: jobNameController,
                             validator: (value) {
                               if (value?.isEmpty ?? true) {
@@ -140,11 +147,11 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                             },
                             labelBuilder: (item) => "${item.name}  \$${item.price.toInt()}",
                           ),
-                          CustomDropdown<String>(label: "", hint: "Select City", items: ["Karachi", "Lahore", "Islamabad"], value: selectedCity, onChanged: (val) => setState(() => selectedCity = val), labelBuilder: (item) => item),
+                          CustomDropdown<String>(label: "", hint: "select_city".tr, items: ["Karachi", "Lahore", "Islamabad"], value: selectedCity, onChanged: (val) => setState(() => selectedCity = val), labelBuilder: (item) => item),
                           const SizedBox(height: 12),
 
                           /// Address
-                          CustomField(validator: (value) => value!.isEmpty ? "Please enter address" : null, color: AppColors.greyColor.withOpacity(0.15), controller: addressCtrl, text: "Address"),
+                          CustomField(validator: (value) => value!.isEmpty ? "Please enter address" : null, color: AppColors.greyColor.withOpacity(0.15), controller: addressCtrl, text: "address".tr),
                           const SizedBox(height: 12),
 
                           /// Date
@@ -153,7 +160,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                             color: AppColors.greyColor.withOpacity(0.15),
                             controller: dateCtrl,
                             isSuffixIcon: true,
-                            text: "Date",
+                            text: "date".tr,
                             suffixIcon: GestureDetector(
                               onTap: () async {
                                 DateTime? picked = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime.now(), lastDate: DateTime(2100));
@@ -171,7 +178,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                             validator: (value) => value!.isEmpty ? "Please choose time" : null,
                             color: AppColors.greyColor.withOpacity(0.15),
                             controller: timeCtrl,
-                            text: "Time",
+                            text: "time".tr,
                             isSuffixIcon: true,
                             suffixIcon: GestureDetector(
                               onTap: () async {
@@ -194,7 +201,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                           const SizedBox(height: 12),
 
                           /// Add-ons
-                          Text("Add-ons", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 16)),
+                          Text("add_ons".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 16)),
                           const SizedBox(height: 12),
                           Obx(
                             () => Wrap(
@@ -286,19 +293,19 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                           const SizedBox(height: 12),
 
                           /// Voucher
-                          Text("Apply voucher code", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 16)),
+                          Text("apply_voucher_code".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 16)),
                           const SizedBox(height: 12),
                           Row(
                             children: [
                               Expanded(
-                                child: CustomField(text: "Enter code", controller: voucherCodeController),
+                                child: CustomField(text: "enter_code".tr, controller: voucherCodeController),
                               ),
                               SizedBox(width: size.width * 0.03),
                               Expanded(
                                 child: Obx(() {
                                   return CustomButton(
                                     isLoading: authContollers.voucherDetailsIsLoading.value,
-                                    name: 'Apply',
+                                    name: 'apply'.tr,
                                     textColor: Colors.white,
                                     onTap: () async {
                                       if (voucherCodeController.text.isEmpty) {
@@ -315,13 +322,13 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                           const SizedBox(height: 20),
 
                           /// Summary
-                          Text("Summary", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 16)),
+                          Text("summary".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 16)),
                           const SizedBox(height: 10),
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Basic Cleaning"), Text("Rs. $basePrice")]),
-                          Obx(() => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Add-ons"), Text("Rs. $addOnTotal")])),
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("ETA"), Text("$selectedHours hours ")]),
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text("basic_cleaning".tr), Text("Rs. $basePrice")]),
+                          Obx(() => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text("add_ons".tr), Text("Rs. $addOnTotal")])),
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text("eta".tr), Text("$selectedHours hours ")]),
                           Obx(() {
-                            return authContollers.voucherDetailsData.value?.success ?? false ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Discount"), Text("${authContollers.voucherDetailsData.value?.discount ?? "0"}")]) : const SizedBox();
+                            return authContollers.voucherDetailsData.value?.success ?? false ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text("discount".tr), Text("${authContollers.voucherDetailsData.value?.discount ?? "0"}")]) : const SizedBox();
                           }),
 
                           const Divider(),
@@ -329,7 +336,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                             () => Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text("Total", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                Text("total".tr, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                 Text(
                                   "Rs. ${basePrice + addOnTotal - (authContollers.voucherDetailsData.value?.discount ?? 0)}",
                                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primaryColor),
@@ -343,7 +350,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                           Obx(() {
                             return CustomButton(
                               isLoading: authContollers.bookJobIsLoading.value,
-                              name: "Confirm Booking",
+                              name: "confirm_booking".tr,
                               color: AppColors.primaryColor,
                               textColor: Colors.white,
                               onTap: () async {
@@ -353,6 +360,7 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
 
                                   await authContollers
                                       .bookJobController(
+                                        technicianId: widget.technicianId ?? "",
                                         name: jobNameController.text,
                                         categoryId: widget.categoryId,
                                         address: addressCtrl.text,
@@ -371,7 +379,11 @@ class _BookCleaningScreenState extends State<BookCleaningScreen> {
                                       )
                                       .then((value) {
                                         if (value == true) {
-                                          Get.off(() => BottomNavScreen());
+                                          if (widget.isRehire!) {
+                                            Get.offAll(() => BottomNavScreen());
+                                          } else {
+                                            Get.off(() => BroadCastScreen());
+                                          }
                                         }
                                       });
                                 }

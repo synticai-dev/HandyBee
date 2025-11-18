@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -43,11 +44,11 @@ class _ChatScreenState extends State<ChatScreen> {
 
   callMethods() async {
     authController.messages.clear();
+
     if (widget.isUserAlreadyExsist) {
       await authController.fetchChatMessages(chatThreadId: widget.chatId);
-      // 🟢 Mark all as read when opening chat
     }
-    fetchMessagesLoading.value = false;
+    authController.listenToUserOnlineStatus(widget.receiverId);
   }
 
   @override
@@ -62,8 +63,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
     return WillPopScope(
       onWillPop: () async {
-        authController.cancelChatListener(); // 🧹 Stop Firebase listener
-        return true; // ✅ Allow back navigation
+        authController.cancelChatListener();
+        return true;
       },
       child: SafeArea(
         child: Scaffold(
@@ -91,21 +92,27 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             title: Row(
               children: [
-                ChatInbox.buildUserRounded(widget.imagePic, () {}),
+                Obx(() {
+                  return ChatInbox.buildUserRounded(widget.imagePic, () {}, authController.isOnline.value ? false : true);
+                }),
                 SizedBox(width: 5),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.name,
-                      style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w700),
-                    ),
-                    Text(
-                      "Online",
-                      style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w300),
-                    ),
-                  ],
-                ),
+                Obx(() {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.name,
+                        style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w700),
+                      ),
+                      authController.isOnline.value
+                          ? Text(
+                              "Online",
+                              style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w300),
+                            )
+                          : SizedBox(),
+                    ],
+                  );
+                }),
               ],
             ),
           ),
@@ -114,244 +121,281 @@ class _ChatScreenState extends State<ChatScreen> {
             child: Container(
               height: mediaQuerySize.height.h,
               width: mediaQuerySize.width.w,
-              child: Obx(() {
-                return Container(
-                  margin: EdgeInsets.only(top: 130),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
-                  ),
-                  child: fetchMessagesLoading.value
-                      ? Center(child: CircularProgressIndicator(color: Colors.black))
-                      : Column(
-                          children: [
-                            // Chat messages
-                            Expanded(
-                              child: Obx(
-                                () => ListView.builder(
-                                  reverse: true,
-                                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                  itemCount: authController.messages.length,
-                                  itemBuilder: (context, index) {
-                                    final message = authController.messages[authController.messages.length - 1 - index];
-                                    final bool isMe = message["isSentByMe"];
-                                    final bool isRead = message["is_read"];
+              child: Container(
+                margin: EdgeInsets.only(top: 130),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
+                ),
+                child: Obx(() {
+                  return SizedBox(
+                    child: fetchMessagesLoading.value
+                        ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor))
+                        : Column(
+                            children: [
+                              // Chat messages
+                              Expanded(
+                                child: Obx(
+                                  () => ListView.builder(
+                                    reverse: true,
+                                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                    itemCount: authController.messages.length,
+                                    itemBuilder: (context, index) {
+                                      final message = authController.messages[authController.messages.length - 1 - index];
+                                      final bool isMe = message["isSentByMe"];
+                                      final bool isRead = message["is_read"];
 
-                                    final bool isDelivered = message["is_delivered"];
+                                      final bool isDelivered = message["is_delivered"];
 
-                                    final String mediaType = message["media_type"];
-                                    final String mediaUrl = message["media"] ?? "";
-                                    final String extension = mediaUrl.split('.').last.toLowerCase();
+                                      final String mediaType = message["media_type"];
+                                      final String mediaUrl = message["media"] ?? "";
+                                      final String extension = mediaUrl.split('.').last.toLowerCase();
 
-                                    Widget messageContent;
+                                      Widget messageContent;
 
-                                    // Handle text and media types
-                                    if (mediaType == "text") {
-                                      messageContent = Container(
-                                        padding: EdgeInsets.all(12),
-                                        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
-                                        decoration: BoxDecoration(
-                                          color: isMe ? Color(0xFFD9FDD3) : Colors.white,
-                                          borderRadius: BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10), bottomLeft: isMe ? Radius.circular(10) : Radius.circular(0), bottomRight: isMe ? Radius.circular(0) : Radius.circular(10)),
-                                          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 2, offset: Offset(1, 1))],
-                                        ),
-                                        child: Text(message["message"] ?? '', style: TextStyle(color: Colors.black87, fontSize: 15, height: 1.3)),
-                                      );
-                                    } else if (mediaType == "media") {
-                                      if (["jpg", "jpeg", "png", "gif", "webp"].contains(extension)) {
-                                        messageContent = ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(mediaUrl, width: 200));
-                                      } else if (["mp4", "mov"].contains(extension)) {
-                                        messageContent = GestureDetector(
-                                          onTap: () {
-                                            Navigator.push(context, MaterialPageRoute(builder: (_) => VideoPlayerScreen(videoUrl: mediaUrl)));
-                                          },
-                                          child: Container(
-                                            width: 200,
-                                            height: 120,
-                                            decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(10)),
-                                            child: Center(child: Icon(Icons.play_circle_fill, size: 40, color: Colors.black54)),
+                                      // Handle text and media types
+                                      if (mediaType == "text") {
+                                        messageContent = Container(
+                                          padding: EdgeInsets.all(12),
+                                          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+                                          decoration: BoxDecoration(
+                                            color: isMe ? Color(0xFFD9FDD3) : Colors.white,
+                                            borderRadius: BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10), bottomLeft: isMe ? Radius.circular(10) : Radius.circular(0), bottomRight: isMe ? Radius.circular(0) : Radius.circular(10)),
+                                            boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 2, offset: Offset(1, 1))],
                                           ),
+                                          child: Text(message["message"] ?? '', style: TextStyle(color: Colors.black87, fontSize: 15, height: 1.3)),
                                         );
-                                      } else if (extension == "pdf") {
-                                        messageContent = GestureDetector(
-                                          onTap: () {
-                                            Navigator.push(context, MaterialPageRoute(builder: (_) => PdfViewerScreen(pdfUrl: mediaUrl)));
-                                          },
-                                          child: Container(
-                                            padding: EdgeInsets.all(10),
+                                      } else if (mediaType == "media") {
+                                        if (["jpg", "jpeg", "png", "gif", "webp"].contains(extension)) {
+                                          messageContent = Container(
+                                            clipBehavior: Clip.antiAliasWithSaveLayer,
+                                            height: 200,
+                                            width: 150,
                                             decoration: BoxDecoration(
                                               color: Colors.white,
-                                              borderRadius: BorderRadius.circular(10),
-                                              border: Border.all(color: Colors.grey.shade300),
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(color: Colors.black12),
                                             ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
+                                            child: CachedNetworkImage(
+                                              imageUrl: mediaUrl,
+                                              fit: BoxFit.cover,
+                                              placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                              errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                                            ),
+                                          );
+                                        } else if (["mp4", "mov"].contains(extension)) {
+                                          messageContent = GestureDetector(
+                                            onTap: () {
+                                              Navigator.push(context, MaterialPageRoute(builder: (_) => VideoPlayerScreen(videoUrl: mediaUrl)));
+                                            },
+                                            child: Container(
+                                              width: 200,
+                                              height: 120,
+                                              decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(10)),
+                                              child: Center(child: Icon(Icons.play_circle_fill, size: 40, color: Colors.black54)),
+                                            ),
+                                          );
+                                        } else if (extension == "pdf") {
+                                          messageContent = GestureDetector(
+                                            onTap: () {
+                                              Navigator.push(context, MaterialPageRoute(builder: (_) => PdfViewerScreen(pdfUrl: mediaUrl)));
+                                            },
+                                            child: Container(
+                                              padding: EdgeInsets.all(10),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(10),
+                                                border: Border.all(color: Colors.grey.shade300),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(Icons.picture_as_pdf, size: 35, color: Colors.red),
+                                                  SizedBox(width: 8),
+                                                  Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        "SarwanKhan_Ui/_Ux_Designer",
+                                                        style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
+                                                      Text("867 Kb PDF", style: TextStyle(fontSize: 11, color: Colors.grey)),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        } else {
+                                          messageContent = Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.insert_drive_file), SizedBox(width: 8), Text("File")]);
+                                        }
+                                      } else {
+                                        messageContent = Text("Unsupported message type");
+                                      }
+
+                                      return Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 6),
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+                                          children: [
+                                            if (!isMe)
+                                              Container(
+                                                height: 40,
+                                                width: 40,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  shape: BoxShape.circle,
+
+                                                  border: Border.all(color: Colors.black12),
+                                                ),
+                                                child: ClipRRect(
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  child: CachedNetworkImage(
+                                                    imageUrl: widget.imagePic,
+                                                    fit: BoxFit.cover,
+                                                    placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                                    errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                                                  ),
+                                                ),
+                                              ),
+
+                                            if (!isMe) SizedBox(width: 8),
+                                            Column(
+                                              crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                                               children: [
-                                                Icon(Icons.picture_as_pdf, size: 35, color: Colors.red),
-                                                SizedBox(width: 8),
-                                                Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                messageContent,
+                                                SizedBox(height: 4),
+                                                Row(
                                                   children: [
-                                                    Text(
-                                                      "SarwanKhan_Ui/_Ux_Designer",
-                                                      style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
-                                                      overflow: TextOverflow.ellipsis,
-                                                    ),
-                                                    Text("867 Kb PDF", style: TextStyle(fontSize: 11, color: Colors.grey)),
+                                                    Text(message["time"] ?? '', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                                                    isMe
+                                                        ? isRead
+                                                              ? SvgPicture.asset('assets/svgs/doubleTick.svg', color: Colors.blue)
+                                                              : isDelivered
+                                                              ? SvgPicture.asset('assets/svgs/doubleTick.svg', color: Colors.grey)
+                                                              : SvgPicture.asset('assets/svgs/singleTick.svg', color: Colors.grey)
+                                                        : SizedBox(),
                                                   ],
                                                 ),
                                               ],
                                             ),
-                                          ),
-                                        );
-                                      } else {
-                                        messageContent = Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.insert_drive_file), SizedBox(width: 8), Text("File")]);
-                                      }
-                                    } else {
-                                      messageContent = Text("Unsupported message type");
-                                    }
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
 
-                                    return Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
                                       child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.end,
-                                        mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
                                         children: [
-                                          if (!isMe) CircleAvatar(radius: 18, backgroundImage: NetworkImage(widget.imagePic)),
-                                          if (!isMe) SizedBox(width: 8),
-                                          Column(
-                                            crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                                            children: [
-                                              messageContent,
-                                              SizedBox(height: 4),
-                                              Row(
-                                                children: [
-                                                  Text(message["time"] ?? '', style: TextStyle(fontSize: 11, color: Colors.grey)),
-                                                  isMe
-                                                      ? isRead
-                                                            ? SvgPicture.asset('assets/svgs/doubleTick.svg', color: Colors.blue)
-                                                            : isDelivered
-                                                            ? SvgPicture.asset('assets/svgs/doubleTick.svg', color: Colors.grey)
-                                                            : SvgPicture.asset('assets/svgs/singleTick.svg', color: Colors.grey)
-                                                      : SizedBox(),
-                                                ],
+                                          GestureDetector(
+                                            onTap: () {
+                                              messageController.text = "On my way";
+                                            },
+                                            child: Container(
+                                              margin: EdgeInsets.only(right: 8),
+                                              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                              decoration: BoxDecoration(
+                                                border: Border.all(color: AppColors.primaryColor),
+                                                borderRadius: BorderRadius.circular(10),
                                               ),
-                                            ],
+                                              child: Text("On My Way", style: TextStyle(color: Colors.black87, fontSize: 14)),
+                                            ),
+                                          ),
+                                          GestureDetector(
+                                            onTap: () {
+                                              messageController.text = "Please share location";
+                                            },
+                                            child: Container(
+                                              margin: EdgeInsets.only(right: 8),
+                                              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                              decoration: BoxDecoration(
+                                                border: Border.all(color: AppColors.primaryColor),
+                                                borderRadius: BorderRadius.circular(10),
+                                              ),
+                                              child: Text("Please Share Location", style: TextStyle(color: Colors.black87, fontSize: 14)),
+                                            ),
                                           ),
                                         ],
                                       ),
-                                    );
-                                  },
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
 
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
+                              // Input field
+                              Row(
                                 children: [
-                                  SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () {
-                                            messageController.text = "On my way";
-                                          },
-                                          child: Container(
-                                            margin: EdgeInsets.only(right: 8),
-                                            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                            decoration: BoxDecoration(
-                                              border: Border.all(color: AppColors.primaryColor),
-                                              borderRadius: BorderRadius.circular(10),
-                                            ),
-                                            child: Text("On My Way", style: TextStyle(color: Colors.black87, fontSize: 14)),
+                                  Expanded(
+                                    child: Container(
+                                      margin: EdgeInsets.only(left: 10, right: 10, bottom: 6, top: 20),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: Colors.grey),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          IconButton(
+                                            icon: Icon(Icons.attach_file, color: Colors.grey[700]),
+                                            onPressed: () {
+                                              showFilePickerDialog(context);
+                                            },
                                           ),
-                                        ),
-                                        GestureDetector(
-                                          onTap: () {
-                                            messageController.text = "Please share location";
-                                          },
-                                          child: Container(
-                                            margin: EdgeInsets.only(right: 8),
-                                            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                            decoration: BoxDecoration(
-                                              border: Border.all(color: AppColors.primaryColor),
-                                              borderRadius: BorderRadius.circular(10),
-                                            ),
-                                            child: Text("Please Share Location", style: TextStyle(color: Colors.black87, fontSize: 14)),
+                                          Expanded(
+                                            child: CustomField(text: "write_your_message".tr, color: Colors.white, controller: messageController),
                                           ),
-                                        ),
-                                      ],
+                                          SizedBox(width: 8),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: GestureDetector(
+                                        onTap: () async {
+                                          if (messageController.text.isEmpty) return;
+
+                                          await authController.sendMessageController(id: widget.receiverId, message: messageController.text);
+
+                                          messageController.clear();
+                                          await authController.getContactsDataController();
+
+                                          if (!widget.isUserAlreadyExsist) {
+                                            await authController.fetchChatMessages(chatThreadId: authController.chatIdFromSendMessage.value);
+                                            widget.isUserAlreadyExsist = true;
+                                          }
+                                        },
+                                        child: Obx(() {
+                                          return Container(
+                                            padding: EdgeInsets.all(12),
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              gradient: LinearGradient(colors: [AppColors.primaryColor, Color.fromARGB(158, 199, 163, 116)], begin: Alignment.centerLeft, end: Alignment.topRight),
+                                            ),
+                                            child: authController.messageSendLoading.value ? SizedBox(height: 22, width: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : Icon(Icons.send, color: Colors.white),
+                                          );
+                                        }),
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-
-                            // Input field
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Container(
-                                    margin: EdgeInsets.only(left: 10, right: 10, bottom: 6, top: 20),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: Colors.grey),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        IconButton(
-                                          icon: Icon(Icons.attach_file, color: Colors.grey[700]),
-                                          onPressed: () {
-                                            showFilePickerDialog(context);
-                                          },
-                                        ),
-                                        Expanded(
-                                          child: CustomField(text: "Write your message...", color: Colors.white, controller: messageController),
-                                        ),
-                                        SizedBox(width: 8),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: GestureDetector(
-                                      onTap: () async {
-                                        if (messageController.text.isEmpty) return;
-
-                                        await authController.sendMessageController(id: widget.receiverId, message: messageController.text);
-
-                                        messageController.clear();
-                                        await authController.getContactsDataController();
-
-                                        if (!widget.isUserAlreadyExsist) {
-                                          await authController.fetchChatMessages(chatThreadId: authController.chatIdFromSendMessage.value);
-                                          widget.isUserAlreadyExsist = true;
-                                        }
-                                      },
-                                      child: Obx(() {
-                                        return Container(
-                                          padding: EdgeInsets.all(12),
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            gradient: LinearGradient(colors: [AppColors.primaryColor, Color.fromARGB(158, 199, 163, 116)], begin: Alignment.centerLeft, end: Alignment.topRight),
-                                          ),
-                                          child: authController.messageSendLoading.value ? SizedBox(height: 22, width: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : Icon(Icons.send, color: Colors.white),
-                                        );
-                                      }),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                );
-              }),
+                            ],
+                          ),
+                  );
+                }),
+              ),
             ),
           ),
         ),

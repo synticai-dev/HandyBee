@@ -7,12 +7,14 @@ import 'package:handy_bee_app/models/technician_dashboard_model.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:handy_bee_app/view/commonWidgets/common_widgets.dart';
+import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/screens/apply_for_job.dart';
 import 'package:handy_bee_app/view/screens/job_details.dart';
 import 'package:handy_bee_app/view/screens/update_technician_job_status.dart';
 import 'package:handy_bee_app/view/screens/view_bids_screen.dart';
 import 'package:handy_bee_app/view/screens/view_status_screen.dart';
 import 'package:intl/intl.dart';
+import 'package:lottie/lottie.dart';
 
 class TechnicianJobsScreen extends StatefulWidget {
   const TechnicianJobsScreen({super.key});
@@ -36,6 +38,7 @@ class _TechnicianJobsScreenState extends State<TechnicianJobsScreen> {
     }
   }
 
+  RxnInt selectedLoadingIndex = RxnInt();
   Rxn<List<ActiveJob>> activeJobs = Rxn<List<ActiveJob>>();
   Rxn<List<ActiveJob>> suggestionJobs = Rxn<List<ActiveJob>>();
 
@@ -47,6 +50,9 @@ class _TechnicianJobsScreenState extends State<TechnicianJobsScreen> {
     suggestionJobs.value = authContollers.technicianDashboardData.value?.data.suggestions;
 
     completedJobs.value = authContollers.technicianDashboardData.value?.data.completedJobs;
+    // await authContollers.fetchCategoryData((authContollers.technicianDashboardData.value?.data.technician.categoryId ?? 0).toString());
+    await authContollers.fetchCategoryData((authContollers.technicianDashboardData.value?.data.technician.categoryId ?? 0).toString());
+    await authContollers.setUserOnlineStatus(true);
   }
 
   @override
@@ -139,11 +145,10 @@ class _TechnicianJobsScreenState extends State<TechnicianJobsScreen> {
                                                 secondButtonText: "view_details".tr,
 
                                                 onTapUpdateStatus: () {
-                                                  Get.to(() => JobDetailsScreen(isCustomer: true, jobId: (data?[index].id).toString()));
+                                                  Get.to(() => JobDetailsScreen(isWorking: true, isTechnician: true, jobId: (data?[index].id).toString()));
                                                 },
 
-                                                firstButtonText: isWorkingJob ? "update_status".tr : "view_bids".tr,
-                                                title: data?[index].name ?? "",
+                                                firstButtonText: "update_status".tr,
                                                 time: '',
                                                 mediaQuerySize: size,
                                                 image: data?[index].media ?? "",
@@ -184,14 +189,14 @@ class _TechnicianJobsScreenState extends State<TechnicianJobsScreen> {
                                               return CommonWidgets.CommonJobTemplete(
                                                 category: data?[index].categoryName ?? "",
                                                 onTapUpdateStatus: () {
-                                                  Get.to(() => JobDetailsScreen(isCustomer: true, jobId: (data?[index].id).toString()));
+                                                  Get.to(() => JobDetailsScreen(isTechnician: true, isCompletedJob: true, jobId: (data?[index].id).toString()));
                                                 },
                                                 title: data?[index].name ?? "",
                                                 mediaQuerySize: size,
                                                 secondButtonText: "view_details".tr,
 
                                                 onTapViewDetails: () {
-                                                  Get.to(() => JobDetailsScreen(isCustomer: true, jobId: (data?[index].id).toString()));
+                                                  Get.to(() => JobDetailsScreen(isCompletedJob: true, isTechnician: true, jobId: (data?[index].id).toString()));
                                                 },
                                                 firstButtonText: "view_details".tr,
                                                 isSecondIcon: false,
@@ -213,7 +218,71 @@ class _TechnicianJobsScreenState extends State<TechnicianJobsScreen> {
                                 }),
                               )
                             : selectedIndex == 2
-                            ? Center(child: Text("Broadcast section under development"))
+                            ? SingleChildScrollView(
+                                child: Column(
+                                  children: [
+                                    Obx(() {
+                                      return authContollers.categoryData.length < 1
+                                          ? SizedBox(
+                                              height: size.height * 0.65,
+                                              width: size.width,
+                                              child: Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Center(
+                                                    child: Padding(
+                                                      padding: const EdgeInsets.all(30.0),
+                                                      child: Text(textAlign: TextAlign.center, "no_broadcast_jobs_found".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 15)),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            )
+                                          : Column(
+                                              children: List.generate(authContollers.categoryData.length, (index) {
+                                                var data = authContollers.categoryData.value.reversed.toList()[index];
+                                                return Padding(
+                                                  padding: const EdgeInsets.all(8.0),
+                                                  child: _jobCard(
+                                                    title: data["name"],
+                                                    category: data["category_name"],
+                                                    location: data["city"],
+                                                    time: DateFormat("MMM d, yy • hh:mm a").format(DateTime.parse(data["time"])),
+                                                    price: data["budget"].toString(),
+                                                    status: "",
+                                                    statusColor: Colors.white,
+                                                    actions: [
+                                                      Obx(() {
+                                                        return CustomButton(
+                                                          isLoading: authContollers.applyForBroadCastJobLoading.value && selectedLoadingIndex == index ? true : false,
+                                                          onTap: () async {
+                                                            selectedLoadingIndex.value = index;
+                                                            await authContollers.applyForBroadcastJobController(id: data["id"].toString());
+                                                          },
+
+                                                          name: "apply".tr,
+                                                          textColor: Colors.white,
+                                                          color: AppColors.primaryColor,
+                                                        );
+                                                      }),
+                                                      CustomButton(
+                                                        onTap: () {
+                                                          Get.to(() => JobDetailsScreen(isTechnician: true, jobId: (data["id"] ?? 0).toString()));
+                                                        },
+                                                        name: "view_details".tr,
+                                                        textColor: AppColors.primaryColor,
+                                                        color: Colors.white,
+                                                        borderColor: AppColors.primaryColor,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                              }),
+                                            );
+                                    }),
+                                  ],
+                                ),
+                              )
                             : const SizedBox(),
                       ),
                     ],
@@ -226,4 +295,119 @@ class _TechnicianJobsScreenState extends State<TechnicianJobsScreen> {
       ),
     );
   }
+
+  Widget _jobCard({required String title, required String category, required String location, required String time, required String price, required String status, required Color statusColor, required List<Widget> actions}) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6, offset: const Offset(0, 2))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 5.0),
+                  child: Text(
+                    "${title ?? ""} ",
+                    style: AppTextStyles.simpleTextStyle().copyWith(fontWeight: FontWeight.w500, color: AppColors.blackColor, fontSize: 12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 5),
+
+          Row(
+            children: [
+              Icon(Icons.star, size: 17, color: AppColors.amberColor),
+
+              Expanded(
+                child: Text(" ${category}", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor, fontSize: 12)),
+              ),
+            ],
+          ),
+          SizedBox(height: 2),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Icon(Icons.location_on, size: 17, color: AppColors.amberColor),
+              Expanded(
+                child: Text(" ${location ?? 'Model Town'}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+              ),
+            ],
+          ),
+          SizedBox(height: 2),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.access_time, size: 17, color: AppColors.amberColor),
+              Expanded(
+                child: Text(" ${time ?? "Cash"}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+              ),
+            ],
+          ),
+          SizedBox(height: 2),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.attach_money_rounded, size: 17, color: AppColors.amberColor),
+              Expanded(
+                child: Text(" ${price ?? "Cash"}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+              ),
+            ],
+          ),
+          SizedBox(height: 10),
+
+          // Title + Status
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //   children: [
+          //     Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          //     Container(
+          //       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          //       decoration: BoxDecoration(color: statusColor.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+          //       child: Text(status, style: TextStyle(color: statusColor, fontSize: 12)),
+          //     ),
+          //   ],
+          // ),
+          // const SizedBox(height: 4),
+          // Text(location),
+          // Text(time),
+          // const SizedBox(height: 6),
+          // Text(price, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          // const SizedBox(height: 8),
+
+          // // Action buttons
+          Row(
+            children: actions
+                .map(
+                  (btn) => Expanded(
+                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: btn),
+                  ),
+                )
+                .toList(),
+          ),
+        ],
+      ),
+    );
+  }
 }
+
+
+
+// Column(
+//                                 mainAxisAlignment: MainAxisAlignment.center,
+//                                 children: [
+//                                   Center(
+//                                     child: Padding(padding: const EdgeInsets.all(70), child: Lottie.asset('assets/animations/Find people.json')),
+//                                   ),
+//                                 ],
+//                               )

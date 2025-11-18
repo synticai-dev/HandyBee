@@ -52,19 +52,19 @@ class TechnicianBottomNavScreen extends StatelessWidget {
           items: [
             BottomNavigationBarItem(
               icon: SvgPicture.asset('assets/svgs/home_icon_hanybee.svg', color: selectedIndex.value == 0 ? AppColors.blueColor : Colors.grey),
-              label: 'Home',
+              label: 'home'.tr,
             ),
             BottomNavigationBarItem(
               icon: SvgPicture.asset('assets/svgs/my_task.svg', color: selectedIndex.value == 1 ? AppColors.blueColor : null),
-              label: 'My Task',
+              label: 'my_task'.tr,
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.chat_outlined, color: selectedIndex.value == 2 ? AppColors.blueColor : null),
-              label: 'Chat',
+              label: 'chat'.tr,
             ),
             BottomNavigationBarItem(
               icon: SvgPicture.asset('assets/svgs/profile_icon.svg', color: selectedIndex.value == 3 ? AppColors.blueColor : null),
-              label: 'Settings',
+              label: 'profile'.tr,
             ),
           ],
         ),

@@ -8,6 +8,7 @@ import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/screens/booking_screen.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class AllCategoriesScreen extends StatelessWidget {
   AllCategoriesScreen({super.key});
@@ -99,13 +100,21 @@ class AllCategoriesScreen extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
+          CachedNetworkImage(
             height: 70,
             width: 70,
-            decoration: BoxDecoration(
-              image: DecorationImage(fit: BoxFit.cover, image: NetworkImage(icon)),
-            ),
+            imageUrl: icon,
+            fit: BoxFit.cover,
+            placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            errorWidget: (context, url, error) => const Center(child: Icon(Icons.error)),
           ),
+
+          // Container(
+
+          //   decoration: BoxDecoration(
+          //     image: DecorationImage(fit: BoxFit.cover, image: NetworkImage(icon)),
+          //   ),
+          // ),
           SizedBox(height: 8.h),
           Text(title, textAlign: TextAlign.center, style: AppTextStyles.simpleTextStyle()),
         ],

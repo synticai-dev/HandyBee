@@ -38,16 +38,15 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: 25),
-                Text('New Credentials', style: AppTextStyles.boldTextStyle().copyWith(fontSize: 20, color: AppColors.blueColor)),
-
+                const SizedBox(height: 25),
+                Text('new_credentials'.tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 20, color: AppColors.blueColor)),
                 const SizedBox(height: 20),
 
                 // Password Field
                 Obx(
                   () => CustomField(
                     controller: _passwordController,
-                    text: "New Password",
+                    text: 'new_password'.tr,
                     isPasswordField: true,
                     validator: (value) {
                       final String passwordRegex = r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{15,}$';
@@ -75,7 +74,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 Obx(
                   () => CustomField(
                     controller: _confirmController,
-                    text: "confirm_password".tr,
+                    text: 'confirm_password'.tr,
                     isPasswordField: true,
                     isObscured: _obscureConfirm.value,
                     isSuffixIcon: true,
@@ -105,7 +104,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 Obx(() {
                   return CustomButton(
                     isLoading: authContollers.forgotPasswordLoading.value,
-                    name: 'Submit'.tr,
+                    name: 'submit'.tr,
                     onTap: () async {
                       if (key.currentState!.validate()) {
                         authContollers.forgotPasswordController(password: _passwordController.text).then((value) {

@@ -1,5 +1,4 @@
 import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
@@ -60,14 +59,16 @@ class _SupportScreenState extends State<SupportScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                   child: Row(
                     children: [
-                      Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                      Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                       Expanded(
-                        flex: 5,
-                        child: Text(
-                          "Support",
-                          style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                        child: Center(
+                          child: Text(
+                            "support".tr,
+                            style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                          ),
                         ),
                       ),
+                      Expanded(child: SizedBox()),
                     ],
                   ),
                 ),
@@ -88,17 +89,15 @@ class _SupportScreenState extends State<SupportScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  /// ✅ FIXED DROPDOWN (Use Job ID instead of Job object)
+                                  /// ✅ Job Dropdown
                                   CustomDropdown<int>(
                                     label: "",
-                                    hint: "Select Job",
+                                    hint: "select_job".tr,
                                     items: authContollers.getJobsListData.value?.data.technicianJobs.map((job) => job.id).toList() ?? [],
                                     value: selectedJobId,
                                     onChanged: (val) {
                                       setState(() {
                                         selectedJobId = val;
-
-                                        print(selectedJobId);
                                       });
                                     },
                                     labelBuilder: (id) {
@@ -107,59 +106,62 @@ class _SupportScreenState extends State<SupportScreen> {
                                     },
                                   ),
 
-                                  /// Issues dropdown
+                                  /// ✅ Issue Dropdown
                                   CustomDropdown<String>(
-                                    label: "Select Issue",
-                                    hint: "Select Issue",
-                                    items: const ["Payment Issue", "Technician Issue", "Service Quality", "App/Technical Issue", "Other"],
+                                    label: "select_issue".tr,
+                                    hint: "select_issue".tr,
+                                    items: ["payment_issue".tr, "technician_issue".tr, "service_quality".tr, "app_technical_issue".tr, "other".tr],
                                     value: selectedIssue,
                                     onChanged: (val) {
                                       setState(() => selectedIssue = val);
-                                      print(selectedIssue);
                                     },
                                     labelBuilder: (item) => item,
                                   ),
 
                                   const SizedBox(height: 10),
 
+                                  /// ✅ Image Upload
                                   Center(
-                                    child: ImagePickerWidget(isSupportImage: true, imageSource: ImageSource.gallery, buttonText: "Upload File for Proof", buttonIcon: Icons.camera_alt),
+                                    child: ImagePickerWidget(isSupportImage: true, imageSource: ImageSource.gallery, buttonText: "upload_file_for_proof".tr, buttonIcon: Icons.camera_alt),
                                   ),
+
                                   const SizedBox(height: 10),
 
+                                  /// ✅ Description Field
                                   CustomField(
                                     validator: (value) {
                                       if (value!.isEmpty) {
-                                        return "Please enter description";
+                                        return "please_enter_description".tr;
                                       }
                                       return null;
                                     },
-
                                     controller: descriptionController,
-                                    text: "Describe your issue....",
+                                    text: "describe_your_issue".tr,
                                     maxLine: 4,
                                     textColor: AppColors.blackColor54,
                                   ),
 
                                   const SizedBox(height: 10),
+
+                                  /// ✅ Info Container
                                   Container(
                                     decoration: BoxDecoration(
                                       color: AppColors.primaryColor.withOpacity(0.05),
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(color: AppColors.primaryColor),
                                     ),
-
                                     child: Padding(
                                       padding: const EdgeInsets.all(8.0),
-                                      child: Text("Response within 24 hours. Resolution may vary based on issue type.", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.primaryColor)),
+                                      child: Text("response_within_24_hours".tr, style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.primaryColor)),
                                     ),
                                   ),
+
                                   const SizedBox(height: 24),
 
+                                  /// ✅ Send Button
                                   Obx(() {
                                     return CustomButton(
                                       isLoading: authContollers.requestChatSupportLoading.value,
-
                                       name: "send".tr,
                                       onTap: () async {
                                         if (globalKey.currentState!.validate()) {
@@ -193,14 +195,8 @@ class _SupportScreenState extends State<SupportScreen> {
   String generateTicketId() {
     final now = DateTime.now();
     final random = Random();
-
-    // Format date as yyyyMMdd
     final datePart = "${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}";
-
-    // Generate random 3-digit number (like 001, 245, etc.)
     final randomNumber = (random.nextInt(999) + 1).toString().padLeft(3, '0');
-
-    // Combine parts
     return "HB-$datePart-$randomNumber";
   }
 
@@ -218,14 +214,14 @@ class _SupportScreenState extends State<SupportScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Your Ticket Ref Number is',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black87),
+                Text(
+                  'your_ticket_ref_number_is'.tr,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black87),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   generateTicketId(),
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
                 ),
                 const SizedBox(height: 20),
                 SizedBox(
@@ -233,7 +229,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   height: 35,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFFE58D2D),
+                      backgroundColor: const Color(0xFFE58D2D),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       padding: EdgeInsets.zero,
                       elevation: 0,
@@ -241,9 +237,9 @@ class _SupportScreenState extends State<SupportScreen> {
                     onPressed: () {
                       Get.off(() => BottomNavScreen());
                     },
-                    child: const Text(
-                      'Okay',
-                      style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                    child: Text(
+                      'okay'.tr,
+                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),

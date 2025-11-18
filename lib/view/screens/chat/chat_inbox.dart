@@ -1,47 +1,64 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
 import 'package:handy_bee_app/controllers/utills/app_colors.dart';
 import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
-import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'chat_conversation.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 class ChatInbox extends StatefulWidget {
-  const ChatInbox({super.key});
+  final VoidCallback? onVisible;
+
+  const ChatInbox({super.key, this.onVisible});
 
   @override
   State<ChatInbox> createState() => _ChatInboxState();
 
-  static buildUserRounded(String pic, void Function()? onTap) {
+  static Widget buildUserRounded(String pic, void Function()? onTap, bool isOnline) {
     return Stack(
       children: [
         GestureDetector(
           onTap: onTap,
-          child: Container(
-            width: 50,
-            height: 50,
-            margin: EdgeInsets.symmetric(horizontal: 5),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              image: DecorationImage(image: NetworkImage(pic), fit: BoxFit.cover),
+          child: Padding(
+            padding: const EdgeInsets.all(3.0),
+            child: Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+
+                border: Border.all(color: Colors.black12),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: CachedNetworkImage(
+                  imageUrl: pic,
+                  fit: BoxFit.cover,
+                  placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                ),
+              ),
             ),
           ),
         ),
-        Positioned(
-          bottom: 1,
-          right: 1,
-          child: Container(
-            width: 15,
-            height: 15,
-            decoration: BoxDecoration(
-              color: Colors.green,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.whiteColor, width: 2),
-            ),
-          ),
-        ),
+        isOnline
+            ? SizedBox()
+            : Positioned(
+                bottom: 1,
+                right: 1,
+                child: Container(
+                  width: 15,
+                  height: 15,
+                  decoration: BoxDecoration(
+                    color: Colors.green,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.whiteColor, width: 2),
+                  ),
+                ),
+              ),
       ],
     );
   }
@@ -57,10 +74,13 @@ class _ChatInboxState extends State<ChatInbox> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       authController.getContactsDataController();
     });
+    authController.setUserOnlineStatus(true);
   }
 
   @override
   Widget build(BuildContext context) {
+    widget.onVisible?.call();
+
     Size mediaQuerySize = MediaQuery.of(context).size;
     return SafeArea(
       child: Scaffold(
@@ -116,7 +136,7 @@ class _ChatInboxState extends State<ChatInbox> {
                                           Get.to(
                                             () => ChatScreen(
                                               isUserAlreadyExsist: true,
-                                              contactNumber: authController.chatContactsData.value!.data[index].chatUser?.phoneNumber ?? "",
+                                              contactNumber: "",
                                               receiverId: (authController.chatContactsData.value!.data[index].chatUser?.id).toString(),
                                               name: authController.chatContactsData.value!.data[index].chatUser?.name ?? "",
                                               imagePic: authController.chatContactsData.value!.data[index].chatUser?.media ?? '',
@@ -124,7 +144,7 @@ class _ChatInboxState extends State<ChatInbox> {
                                             ),
                                             fullscreenDialog: true,
                                           );
-                                        }),
+                                        }, authController.chatContactsData.value!.data[index].isOnline!),
                                       ),
                                     ),
                                   ),
@@ -138,7 +158,7 @@ class _ChatInboxState extends State<ChatInbox> {
                                     children: List.generate(
                                       authController.chatContactsData.value?.data.length ?? 0,
                                       (index) => buildInboxListTile(
-                                        contactNumber: authController.chatContactsData.value!.data[index].chatUser?.phoneNumber ?? "",
+                                        contactNumber: "",
                                         receiverId: (authController.chatContactsData.value!.data[index].chatUser?.id ?? 0).toString(),
                                         pic: authController.chatContactsData.value!.data[index].chatUser?.media ?? "https://via.placeholder.com/150",
                                         lastMessage: authController.chatContactsData.value?.data[index].latestMessage?.message ?? "",
@@ -173,7 +193,26 @@ class _ChatInboxState extends State<ChatInbox> {
         margin: EdgeInsets.all(10),
         elevation: 5,
         child: ListTile(
-          leading: CircleAvatar(backgroundImage: NetworkImage(pic), radius: 25),
+          leading: Container(
+            height: 45,
+            width: 45,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+
+              border: Border.all(color: Colors.black12),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: CachedNetworkImage(
+                imageUrl: pic,
+                fit: BoxFit.cover,
+                placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+              ),
+            ),
+          ),
+
           title: Text(name, style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 14, color: AppColors.blackColor)),
           subtitle: Text(lastMessage, style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
           trailing: Column(

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
@@ -52,14 +53,16 @@ class _ViewStatusScreenState extends State<ViewStatusScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                 child: Row(
                   children: [
-                    Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                    Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                     Expanded(
-                      flex: 5,
-                      child: Text(
-                        "view_status".tr,
-                        style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                      child: Center(
+                        child: Text(
+                          "view_status".tr,
+                          style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                        ),
                       ),
                     ),
+                    Expanded(child: SizedBox()),
                   ],
                 ),
               ),
@@ -91,7 +94,7 @@ class _ViewStatusScreenState extends State<ViewStatusScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       // Status Message
-                                      Text("Job Timeline", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
+                                      Text("job_timeline".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
                                       const SizedBox(height: 12),
                                       Column(
                                         children: List.generate(submission.length, (index) {
@@ -200,18 +203,25 @@ class _ViewStatusScreenState extends State<ViewStatusScreen> {
                       Get.to(() => ImageViewerScreen(imageUrl: mediaurl ?? ""));
                     }
                   },
-                  child: Container(
-                    height: MediaQuery.of(context).size.height * 0.3,
-                    width: MediaQuery.of(context).size.width * 0.7,
-
-                    margin: const EdgeInsets.only(right: 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      image: !isVideo(mediaurl ?? "") ? DecorationImage(image: NetworkImage(mediaurl ?? ""), fit: BoxFit.cover) : null,
-                      color: Colors.grey.shade200,
-                    ),
-                    child: isVideo(mediaurl ?? "") ? const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30)) : null,
-                  ),
+                  child: !isVideo(mediaurl ?? "")
+                      ? Container(
+                          margin: EdgeInsets.only(right: 9),
+                          height: MediaQuery.of(context).size.height * 0.3,
+                          width: MediaQuery.of(context).size.width * 0.7,
+                          decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(20)),
+                          child: ClipRRect(
+                            borderRadius: BorderRadiusGeometry.circular(20),
+                            child: CachedNetworkImage(
+                              imageUrl: mediaurl,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                              errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                            ),
+                          ),
+                        )
+                      : isVideo(mediaurl ?? "")
+                      ? const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30))
+                      : null,
                 );
               }),
             ),

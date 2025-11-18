@@ -44,14 +44,16 @@ class _MyPromotionsScreenState extends State<MyPromotionsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                   child: Row(
                     children: [
-                      Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                      Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                       Expanded(
-                        flex: 5,
-                        child: Text(
-                          "Promotions",
-                          style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                        child: Center(
+                          child: Text(
+                            "promotions".tr,
+                            style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                          ),
                         ),
                       ),
+                      Expanded(child: SizedBox()),
                     ],
                   ),
                 ),

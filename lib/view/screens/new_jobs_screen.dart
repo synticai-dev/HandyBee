@@ -54,14 +54,16 @@ class _NewJobsTechnicianScreenState extends State<NewJobsTechnicianScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                 child: Row(
                   children: [
-                    Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                    Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                     Expanded(
-                      flex: 5,
-                      child: Text(
-                        "new_jobs".tr,
-                        style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                      child: Center(
+                        child: Text(
+                          "new_jobs".tr,
+                          style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                        ),
                       ),
                     ),
+                    Expanded(child: SizedBox()),
                   ],
                 ),
               ),

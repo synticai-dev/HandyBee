@@ -13,7 +13,7 @@ import 'package:handy_bee_app/view/screens/settings_screen.dart';
 import 'package:handy_bee_app/view/screens/technician_bottom_nav_screen.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
-  DeleteAccountScreen({super.key});
+  const DeleteAccountScreen({super.key});
 
   @override
   State<DeleteAccountScreen> createState() => _DeleteAccountScreenState();
@@ -25,10 +25,12 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   TextEditingController messageController = TextEditingController();
   TextEditingController budgetController = TextEditingController();
 
-  GlobalKey<FormState> _globalKey = GlobalKey();
+  final GlobalKey<FormState> _globalKey = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -46,14 +48,18 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                   child: Row(
                     children: [
-                      Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                      Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                       Expanded(
-                        flex: 5,
-                        child: Text(
-                          "Delete Account",
-                          style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                        child: Center(
+                          child: FittedBox(
+                            child: Text(
+                              "delete_account".tr,
+                              style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                            ),
+                          ),
                         ),
                       ),
+                      Expanded(child: SizedBox()),
                     ],
                   ),
                 ),
@@ -80,32 +86,32 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                               border: Border.all(color: Colors.red),
                               color: const Color(0xFFFFF2F2),
                             ),
-                            child: const Text(
-                              "Wallet balance will be forfeited if not withdrawn before deleting.",
-                              style: TextStyle(color: Colors.red, fontSize: 14, height: 1.4),
+                            child: Text(
+                              "wallet_warning".tr,
+                              style: const TextStyle(color: Colors.red, fontSize: 14, height: 1.4),
                               textAlign: TextAlign.center,
                             ),
                           ),
 
                           const SizedBox(height: 32),
 
-                          const Text(
-                            "Are you sure you want to delete your account?",
+                          Text(
+                            "delete_question".tr,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                           ),
 
                           const SizedBox(height: 12),
 
-                          const Text(
-                            "This action is irreversible. All your data will be permanently removed from our system.",
+                          Text(
+                            "delete_warning".tr,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 14.5, color: Colors.black87, height: 1.5),
+                            style: const TextStyle(fontSize: 14.5, color: Colors.black87, height: 1.5),
                           ),
 
                           const SizedBox(height: 40),
 
-                          // Delete Account Button
+                          /// Delete Account Button
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
@@ -117,16 +123,16 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                                 padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
-                              child: const Text(
-                                "Delete Account",
-                                style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                              child: Text(
+                                "delete_account".tr,
+                                style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
                               ),
                             ),
                           ),
 
                           const SizedBox(height: 14),
 
-                          // Deactivate Button
+                          /// Deactivate Instead Button
                           SizedBox(
                             width: double.infinity,
                             child: OutlinedButton(
@@ -138,9 +144,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                                 side: const BorderSide(color: Colors.orange, width: 1.2),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
-                              child: const Text(
-                                "Deactivate Instead",
-                                style: TextStyle(color: Colors.orange, fontSize: 15, fontWeight: FontWeight.w600),
+                              child: Text(
+                                "deactivate_instead".tr,
+                                style: const TextStyle(color: Colors.orange, fontSize: 15, fontWeight: FontWeight.w600),
                               ),
                             ),
                           ),
@@ -157,19 +163,20 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     );
   }
 
+  /// Confirmation Dialog for Deletion
   Future<void> showLogoutDialog(BuildContext context) {
     return showDialog(
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text("Delete Account", style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text("delete_account".tr, style: const TextStyle(fontWeight: FontWeight.bold)),
         content: SizedBox(
           width: 400,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text("Do you want to Delete account?"),
+              Text("delete_question".tr),
               const SizedBox(height: 20),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -185,7 +192,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                           return CustomButton(
                             isLoading: authContollers.deleteAccountLoading.value,
                             textColor: AppColors.whiteColor,
-                            name: "Delete",
+                            name: "delete".tr,
                             onTap: () async {
                               await authContollers.deleteAccountController().then((value) {
                                 if (value == true) {

@@ -190,9 +190,10 @@ class _MyAppState extends State<MyApp> {
     }
   }
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    final token = MySharedPreferences.getString("token"); // note: key should be in quotes
+
     final size = MediaQuery.of(context).size;
 
     return ScreenUtilInit(
@@ -202,7 +203,7 @@ class _MyAppState extends State<MyApp> {
         locale: widget.languageController.locale, // load saved locale
         fallbackLocale: const Locale('en', 'US'),
         debugShowCheckedModeBanner: false,
-        home: LoginScreen(),
+        home: token != null && token.isNotEmpty ? BottomNavScreen() : SplashScreen(),
       ),
     );
   }

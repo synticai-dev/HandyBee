@@ -1,6 +1,6 @@
 String currentLocation = "ChKv81dlKY0rC1X6jpC2";
 String token = 'token';
-String baseUrl = "https://4b3ea18cde4e.ngrok-free.app";
+String baseUrl = "https://db8c1fea7217.ngrok-free.app";
 String changeForgotPassword = "/api/change_forgot_password";
 String changePasswordEp = "ChKv81dlKY0rC1X6jpC2";
 String forgetPassword = "/api/change_password";
@@ -13,6 +13,10 @@ String decativateAccountEp = "/api/deactivate_account";
 String recativateAccountEp = "/api/activate_account";
 
 String deleteAccountEp = "/api/delete_account";
+
+String updateUserProfileEp = "/api/update_profile";
+String updateTechnicianProfileEp = "/api/update_technician_profile";
+
 String requestOtpEP = "/api/otp_request";
 String getNotificationEp = "/api/notifications";
 String checkVoucherCodeEp = "/api/check_voucher";
@@ -35,6 +39,9 @@ String getClientJobsEp = "/api/get_client_jobs";
 String getBroadcastJobsEp = "/api/my_broadcast";
 String logoutEp = "/api/logout";
 String categoryJobsEp = "/api/job_by_category";
+
+String technicianDocumentUpload = "/api/technician_upload";
+
 String googleCheckDataEp = "/api/google_login";
 String kycEp = "/api/google_login";
 String jobDetailsEp = "/api/job_detail";

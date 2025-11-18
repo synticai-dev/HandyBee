@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:handy_bee_app/controllers/utills/app_colors.dart';
 import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import 'custom_button.dart';
 
@@ -68,12 +69,24 @@ class CommonWidgets {
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: mediaQuerySize.height * 0.03.h),
                       child: Container(
+                        clipBehavior: Clip.antiAliasWithSaveLayer,
                         height: mediaQuerySize.height * 0.08,
                         width: mediaQuerySize.width * 0.18,
                         decoration: BoxDecoration(
-                          color: AppColors.textFieldColor,
+                          color: Colors.white,
                           shape: BoxShape.circle,
-                          image: DecorationImage(fit: BoxFit.cover, image: NetworkImage(image.isEmpty ? "https://images.unsplash.com/photo-1575936123452-b67c3203c357?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aW1hZ2V8ZW58MHx8MHx8fDA%3D" : image)),
+
+                          border: Border.all(color: Colors.black12),
+                        ),
+                        child: ClipRRect(
+                          clipBehavior: Clip.hardEdge,
+                          borderRadius: BorderRadius.circular(12),
+                          child: CachedNetworkImage(
+                            imageUrl: image.isEmpty ? "https://images.unsplash.com/photo-1575936123452-b67c3203c357?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aW1hZ2V8ZW58MHx8MHx8fDA%3D" : image,
+                            fit: BoxFit.cover,
+                            placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                            errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                          ),
                         ),
                       ),
                     ),

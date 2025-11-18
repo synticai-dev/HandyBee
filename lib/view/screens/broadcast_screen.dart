@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -61,7 +62,7 @@ class _BroadCastScreenState extends State<BroadCastScreen> {
                     Expanded(child: SizedBox()),
                     Center(
                       child: Text(
-                        "Broadcast jobs",
+                        "broadcast_jobs".tr,
                         style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold, color: AppColors.whiteColor),
                       ),
                     ),
@@ -81,18 +82,18 @@ class _BroadCastScreenState extends State<BroadCastScreen> {
                   child: Obx(() {
                     return Padding(
                       padding: EdgeInsets.symmetric(horizontal: mediaQuerySize.width * 0.02.w),
-                      child: authController.loadingMyBroadcast.value || authController.jobCheckLoading.value
+                      child: authController.loadingMyBroadcast.value || authController.jobCheckLoading.value || authController.viewBroadcastbidLoading.value
                           ? Padding(
                               padding: const EdgeInsets.only(top: 20),
                               child: Center(child: CircularProgressIndicator(color: AppColors.primaryColor)),
                             )
-                          : authController.taskExists.value || authController.viewBroadcastbidLoading.value
+                          : authController.taskExists.value
                           ? Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 8.0),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(textAlign: TextAlign.center, "Your job is now live! Please wait — a nearby technician will apply soon.", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
+                                  Text(textAlign: TextAlign.center, "job_live_message".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
                                   SizedBox(height: 30),
 
                                   Center(
@@ -110,7 +111,7 @@ class _BroadCastScreenState extends State<BroadCastScreen> {
                                 children: [
                                   SizedBox(height: 20),
 
-                                  Text("Job information", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
+                                  Text("job_information".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
                                   SizedBox(height: 7),
                                   _jobCard(
                                     title: authController.viewBroadcastBidData.value?.task?.name ?? "",
@@ -124,7 +125,7 @@ class _BroadCastScreenState extends State<BroadCastScreen> {
                                     actions: [],
                                   ),
                                   SizedBox(height: 20),
-                                  Text("Applicant", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
+                                  Text("applicant".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14)),
                                   SizedBox(height: 7),
                                   SizedBox(
                                     width: mediaQuerySize.width,
@@ -142,7 +143,26 @@ class _BroadCastScreenState extends State<BroadCastScreen> {
                                             Row(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                CircleAvatar(radius: 25, backgroundImage: NetworkImage(authController.viewBroadcastBidData.value?.data?.profileMedia ?? "")),
+                                                Container(
+                                                  height: 55,
+                                                  width: 55,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white,
+                                                    shape: BoxShape.circle,
+
+                                                    border: Border.all(color: Colors.black12),
+                                                  ),
+                                                  child: ClipRRect(
+                                                    borderRadius: BorderRadius.circular(12),
+                                                    child: CachedNetworkImage(
+                                                      imageUrl: (authController.viewBroadcastBidData.value?.data?.profileMedia ?? ""),
+                                                      fit: BoxFit.cover,
+                                                      placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                                      errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                                                    ),
+                                                  ),
+                                                ),
+
                                                 const SizedBox(width: 12),
                                                 Expanded(
                                                   child: Column(
@@ -233,7 +253,7 @@ class _BroadCastScreenState extends State<BroadCastScreen> {
                                                     child: CustomButton(
                                                       name: "view_profile".tr,
                                                       onTap: () {
-                                                        Get.to(() => TechnicianProfileScreen(id: authController.viewBroadcastBidData.value?.data?.id.toString() ?? "", isBroadcastBid: true));
+                                                        Get.to(() => TechnicianProfileScreen(bidId: (authController.viewBroadcastBidData.value?.bidId ?? 0).toString(), id: (authController.viewBroadcastBidData.value?.data?.id ?? 0).toString(), isBroadcastBid: true));
                                                       },
                                                       color: Colors.white,
                                                       textColor: AppColors.primaryColor,
@@ -254,7 +274,7 @@ class _BroadCastScreenState extends State<BroadCastScreen> {
                                 ],
                               ),
                             )
-                          : Center(child: Text("No broadcast jobs available at the moment.", style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14))),
+                          : Center(child: Text("no_broadcast_jobs".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 14))),
                     );
                   }),
                 ),

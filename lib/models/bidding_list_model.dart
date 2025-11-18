@@ -86,6 +86,7 @@ class BidingMedia {
 
 class Technicians {
   int? id;
+  String? username;
   int? userId;
   int? skillId;
   int? categoryId;
@@ -108,6 +109,7 @@ class Technicians {
   dynamic chatId;
 
   Technicians({
+    this.username,
     this.id,
     this.userId,
     this.skillId,
@@ -137,6 +139,9 @@ class Technicians {
     skillId: json['skill_id'] is int ? json['skill_id'] as int : (json['skill_id'] != null ? int.tryParse('${json['skill_id']}') : null),
     categoryId: json['category_id'] is int ? json['category_id'] as int : (json['category_id'] != null ? int.tryParse('${json['category_id']}') : null),
     name: json['name'] == null ? null : json['name'].toString(),
+
+    username: json['user_name'] == null ? null : json['user_name'].toString(),
+
     address: json['address'] == null ? null : json['address'].toString(),
     phone: json['phone'] == null ? null : json['phone'].toString(),
     reportMedia: json['report_media'] == null ? null : json['report_media'].toString(),
@@ -156,6 +161,7 @@ class Technicians {
   );
 
   Map<String, dynamic> toJson() => {
+    "user_name": username,
     'id': id,
     'user_id': userId,
     'skill_id': skillId,

@@ -218,7 +218,7 @@ class TaskPackage {
   int? categoryId;
   String? name;
   String? description;
-  int? price;
+  dynamic? price;
   DateTime? createdAt;
   DateTime? updatedAt;
 

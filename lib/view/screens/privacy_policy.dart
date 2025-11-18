@@ -34,14 +34,18 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                 child: Row(
                   children: [
-                    Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                    Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                     Expanded(
-                      flex: 5,
-                      child: Text(
-                        "Privacy Policy",
-                        style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                      child: FittedBox(
+                        child: Center(
+                          child: Text(
+                            "privacy_policy".tr,
+                            style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                          ),
+                        ),
                       ),
                     ),
+                    Expanded(child: SizedBox()),
                   ],
                 ),
               ),
@@ -61,67 +65,33 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                       children: [
                         Center(
                           child: Text(
-                            "📘 Handy Bee – Privacy Policy",
+                            "policy_title".tr,
                             style: AppTextStyles.boldTextStyle().copyWith(fontSize: 18, color: AppColors.blueColor),
                             textAlign: TextAlign.center,
                           ),
                         ),
                         const SizedBox(height: 10),
-                        const Text("Effective Date: June 1, 2026\nContact: privacy@gethandybee.com", style: TextStyle(fontSize: 14, height: 1.5)),
+                        Text("policy_info".tr, style: const TextStyle(fontSize: 14, height: 1.5)),
                         const SizedBox(height: 20),
 
-                        _buildSection("1. Information Collected", '''
-• Personal data – name, phone, email, address  
-• Device data – model, OS, location (for booking coordination)  
-• Transaction data – services booked, payments made
-                        '''),
-
-                        _buildSection("2. Use of Information", '''
-• To match users with technicians  
-• To process payments & issue receipts  
-• To improve app performance  
-• To communicate updates & safety alerts
-                        '''),
-
-                        _buildSection("3. Data Sharing", '''
-We share minimal data only with:  
-• Verified technicians for assigned bookings  
-• Payment gateways & analytics providers  
-• Authorities when legally required
-                        '''),
-
-                        _buildSection("4. User Rights (GDPR compliant)", "You may request access, correction, deletion, or data portability by emailing privacy@gethandybee.com."),
-
-                        _buildSection("5. Data Retention", "User data is retained as long as the account remains active or as required by law."),
-
-                        _buildSection("6. Security Measures", "All data is encrypted in transit and at rest; access is restricted to authorized staff."),
-
-                        _buildSection("7. Children’s Privacy", "Handy Bee is not intended for individuals under 18."),
-
-                        _buildSection("8. Detailed Data Categories & Purpose", "(See policy table in the official Policy Book June 2026 Edition.)"),
-
-                        _buildSection("9. Third-Party and SDK Disclosure", '''
-Firebase Analytics, Google Maps API, Stripe / Khalti / eSewa,  
-SendGrid / Mailgun, AWS / Hostinger Cloud Storage, and  
-OneSignal Push Notifications are used under their respective privacy policies.
-                        '''),
-
-                        _buildSection("10. International Data Transfers", "Data may be processed on servers in Nepal, the UK, or EEA under GDPR Article 46 protections."),
-
-                        _buildSection("11. User Rights Summary", "Access • Rectification • Erasure • Restriction • Portability • Objection"),
-
-                        _buildSection("12. Automated Decision-Making & Profiling", "Limited automated rating averages may be used for recommendations. No fully automated decisions are made without human review."),
-
-                        _buildSection("13. Policy Updates", '''
-This policy may be updated periodically; users will be notified  
-at least 7 days before changes take effect.  
-The latest version is available at https://gethandybee.com/privacy.
-                        '''),
+                        _buildSection("section1_title".tr, "section1_desc".tr),
+                        _buildSection("section2_title".tr, "section2_desc".tr),
+                        _buildSection("section3_title".tr, "section3_desc".tr),
+                        _buildSection("section4_title".tr, "section4_desc".tr),
+                        _buildSection("section5_title".tr, "section5_desc".tr),
+                        _buildSection("section6_title".tr, "section6_desc".tr),
+                        _buildSection("section7_title".tr, "section7_desc".tr),
+                        _buildSection("section8_title".tr, "section8_desc".tr),
+                        _buildSection("section9_title".tr, "section9_desc".tr),
+                        _buildSection("section10_title".tr, "section10_desc".tr),
+                        _buildSection("section11_title".tr, "section11_desc".tr),
+                        _buildSection("section12_title".tr, "section12_desc".tr),
+                        _buildSection("section13_title".tr, "section13_desc".tr),
 
                         const SizedBox(height: 20),
                         Text(
-                          "(Refer to the Handy Bee Policy Book – June 2026 Edition for full details.)",
-                          style: TextStyle(fontSize: 13, color: Colors.grey[700], fontStyle: FontStyle.italic, height: 1.5),
+                          "policy_footer".tr,
+                          style: const TextStyle(fontSize: 13, color: Colors.grey, fontStyle: FontStyle.italic, height: 1.5),
                         ),
                         const SizedBox(height: 30),
                       ],

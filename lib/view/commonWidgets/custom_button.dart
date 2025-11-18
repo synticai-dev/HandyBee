@@ -26,8 +26,9 @@ class CustomButton extends StatelessWidget {
   bool isTitleCenter;
   Color? textColor;
   double? borderRadius;
+  Color? indicatorColor;
 
-  CustomButton({super.key, required this.name, this.textColor, this.borderRadius, this.isLoading = false, this.isTitleCenter = true, this.color = AppColors.primaryColor, this.textStyle, this.borderColor, this.onTap, this.width, this.isEnabled = false});
+  CustomButton({super.key, required this.name, this.indicatorColor = AppColors.whiteColor, this.textColor, this.borderRadius, this.isLoading = false, this.isTitleCenter = true, this.color = AppColors.primaryColor, this.textStyle, this.borderColor, this.onTap, this.width, this.isEnabled = false});
 
   @override
   Widget build(BuildContext context) {
@@ -44,12 +45,16 @@ class CustomButton extends StatelessWidget {
           color: color ?? Colors.green,
         ),
         child: isLoading
-            ? const SpinKitThreeInOut(color: AppColors.whiteColor, size: 35)
+            ? SpinKitThreeInOut(color: indicatorColor, size: 35)
             : Align(
                 alignment: isTitleCenter ? Alignment.center : Alignment.centerLeft,
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: mediaQuerySize.width * 0.05),
-                  child: Text(name, style: textStyle ?? AppTextStyles.boldTextStyle().copyWith(fontSize: 14, color: textColor)),
+                  child: Text(
+                    textAlign: TextAlign.center,
+                    name,
+                    style: textStyle ?? AppTextStyles.boldTextStyle().copyWith(fontSize: 14, color: textColor),
+                  ),
                 ),
               ),
       ),

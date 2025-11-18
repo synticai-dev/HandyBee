@@ -44,16 +44,18 @@ class _AllNotificationsScreenState extends State<AllNotificationsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                 child: Row(
                   children: [
-                    ArrowBackButton(backgroundColor: Colors.white),
+                    Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                     Expanded(
                       child: Center(
-                        child: Text(
-                          "all_notifications".tr,
-                          style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                        child: FittedBox(
+                          child: Text(
+                            "all_notifications".tr,
+                            style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 48), // balances space (same width as back button)
+                    Expanded(child: const SizedBox()), // balances space (same width as back button)
                   ],
                 ),
               ),

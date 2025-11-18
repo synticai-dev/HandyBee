@@ -21,10 +21,13 @@ import 'package:handy_bee_app/view/screens/support_screen.dart';
 import 'package:handy_bee_app/view/screens/techinian_screen.dart';
 import 'package:handy_bee_app/view/screens/technian_profile_screen.dart';
 import 'package:handy_bee_app/view/screens/technician_bottom_nav_screen.dart';
+import 'package:handy_bee_app/view/screens/user_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
+  final VoidCallback? onVisible;
+
   bool isTechnician;
-  ProfileScreen({super.key, this.isTechnician = false});
+  ProfileScreen({super.key, this.isTechnician = false, this.onVisible});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -46,10 +49,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   callMethods() async {
     widget.isTechnician ? null : await authController.getUserProfileDataController();
+    await authController.setUserOnlineStatus(true);
   }
 
   @override
   Widget build(BuildContext context) {
+    widget.onVisible?.call();
+
     Size size = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: Colors.white,
@@ -88,13 +94,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           },
                           child: Row(
                             children: [
-                              SizedBox(
+                              Container(
+                                clipBehavior: Clip.antiAliasWithSaveLayer,
+                                decoration: BoxDecoration(shape: BoxShape.circle),
                                 height: 50,
                                 width: 50,
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
                                   child: CachedNetworkImage(
-                                    imageUrl: widget.isTechnician ? authController.technicianProfileData.value?.data?.technician?.profileMedia ?? "" : authController.userProfileData.value?.data?.media ?? "",
+                                    imageUrl: widget.isTechnician
+                                        ? authController.technicianProfileData.value?.data?.technician?.profileMedia ?? ""
+                                        : authController.userProfileData.value?.data?.media ?? "https://media.istockphoto.com/id/2212478721/vector/minimalistic-grey-silhouette-of-unidentified-man.jpg?s=612x612&w=0&k=20&c=Dw0xLhcc8a2opQYXMjqyTnNjRMmqMc860KUSvE5oAec=",
                                     fit: BoxFit.cover,
                                     placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
                                     errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
@@ -102,19 +112,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               ),
                               SizedBox(width: 12.w),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    widget.isTechnician ? authController.technicianProfileData.value?.data?.technician?.name ?? "" : authController.userProfileData.value?.data?.name ?? "",
-                                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16.sp),
-                                  ),
-                                  SizedBox(height: 4.h),
-                                  Text(
-                                    widget.isTechnician ? authController.technicianProfileData.value?.data?.technician?.phone ?? "" : authController.userProfileData.value?.data?.phone ?? "",
-                                    style: TextStyle(color: Colors.grey, fontSize: 13.sp),
-                                  ),
-                                ],
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      widget.isTechnician ? authController.technicianProfileData.value?.data?.technician?.name ?? "" : authController.userProfileData.value?.data?.name ?? "",
+                                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16.sp),
+                                    ),
+                                    SizedBox(height: 4.h),
+                                    Text(
+                                      widget.isTechnician ? authController.technicianProfileData.value?.data?.technician?.phone ?? "" : authController.userProfileData.value?.data?.phone ?? "",
+                                      style: TextStyle(color: Colors.grey, fontSize: 13.sp),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -148,6 +162,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                         SizedBox(height: 20.h),
+
+                        _buildMenuItem(Icons.card_giftcard, "view_profile".tr, () {
+                          widget.isTechnician ? Get.to(() => TechnicianProfileScreen(isTechnician: true, id: authController.userProfileData.value?.data?.technicianId ?? "")) : Get.to(() => UserProfileScreen(id: '', bidId: '', isBroadcastBid: false, isRehire: true));
+                        }),
 
                         /// --- Menu List ---
                         _buildMenuItem(Icons.card_giftcard, "promotions".tr, () {
@@ -194,7 +212,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _buildMenuItem(Icons.language, "language".tr, () {
                           Get.to(() => LanguageScreen());
                         }),
-                        _buildMenuItem(Icons.language, "Settings", () {
+                        _buildMenuItem(Icons.settings, "settings".tr, () {
                           Get.to(() => SettingsScreen());
                         }),
                         (authController.userProfileData.value?.data?.role ?? "") == "worker"

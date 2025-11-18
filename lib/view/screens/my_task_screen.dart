@@ -12,6 +12,8 @@ import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:handy_bee_app/view/commonWidgets/common_widgets.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
+import 'package:handy_bee_app/view/screens/booking_screen.dart';
+import 'package:handy_bee_app/view/screens/broadcast_screen.dart';
 import 'package:handy_bee_app/view/screens/job_details.dart';
 import 'package:handy_bee_app/view/screens/technian_profile_screen.dart';
 import 'package:handy_bee_app/view/screens/view_bids_screen.dart';
@@ -20,7 +22,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 class MyTaskScreen extends StatefulWidget {
-  const MyTaskScreen({super.key});
+  final VoidCallback? onVisible;
+
+  const MyTaskScreen({super.key, this.onVisible});
 
   @override
   State<MyTaskScreen> createState() => _MyTaskScreenState();
@@ -81,10 +85,13 @@ class _MyTaskScreenState extends State<MyTaskScreen> {
 
   callMethods() async {
     await authContollers.getClientJobsController();
+    await authContollers.setUserOnlineStatus(true);
   }
 
   @override
   Widget build(BuildContext context) {
+    widget.onVisible?.call();
+
     Size size = MediaQuery.of(context).size;
 
     return DefaultTabController(
@@ -96,14 +103,27 @@ class _MyTaskScreenState extends State<MyTaskScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               /// Header
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
-                  child: Text(
-                    "my_task".tr,
-                    style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+              Row(
+                children: [
+                  Expanded(child: SizedBox()),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
+                      child: Text(
+                        "my_task".tr,
+                        style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                      ),
+                    ),
                   ),
-                ),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        Get.to(() => BroadCastScreen());
+                      },
+                      child: Icon(Icons.wifi_tethering, color: Colors.white),
+                    ),
+                  ),
+                ],
               ),
 
               /// Body with Tabs
@@ -177,7 +197,7 @@ class _MyTaskScreenState extends State<MyTaskScreen> {
                                                   secondButtonText: "view_details".tr,
 
                                                   onTapUpdateStatus: () {
-                                                    Get.to(() => JobDetailsScreen(isCustomer: true, jobId: (data?[index].id).toString()));
+                                                    Get.to(() => JobDetailsScreen(isWorking: isWorkingJob, isCustomer: true, jobId: (data?[index].id).toString()));
                                                   },
 
                                                   firstButtonText: isWorkingJob ? "view_status".tr : "view_bids".tr,
@@ -231,7 +251,7 @@ class _MyTaskScreenState extends State<MyTaskScreen> {
                                                   secondButtonText: "Rate Technician",
 
                                                   onTapViewDetails: () {
-                                                    Get.to(() => JobDetailsScreen(isCustomer: true, jobId: (data?[index].id).toString()));
+                                                    Get.to(() => JobDetailsScreen(isCustomer: true, isCompletedJob: true, jobId: (data?[index].id).toString()));
                                                   },
                                                   firstButtonText: "view_details".tr,
                                                   isSecondIcon: data?[index].rating == 0 ? true : false,
@@ -279,7 +299,26 @@ class _MyTaskScreenState extends State<MyTaskScreen> {
                                                     Row(
                                                       crossAxisAlignment: CrossAxisAlignment.start,
                                                       children: [
-                                                        CircleAvatar(radius: 28, backgroundImage: NetworkImage(tech?.profileMedia ?? "")),
+                                                        Container(
+                                                          height: 50,
+                                                          width: 50,
+                                                          decoration: BoxDecoration(
+                                                            shape: BoxShape.circle,
+
+                                                            border: Border.all(color: Colors.black12),
+                                                          ),
+                                                          child: ClipRRect(
+                                                            borderRadius: BorderRadius.circular(12),
+                                                            child: CachedNetworkImage(
+                                                              imageUrl: tech?.profileMedia ?? "",
+                                                              fit: BoxFit.cover,
+                                                              placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                                              errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                                                            ),
+                                                          ),
+                                                        ),
+
+                                                        // CircleAvatar(radius: 28, backgroundImage: NetworkImage(tech?.profileMedia ?? "")),
                                                         const SizedBox(width: 12),
                                                         Expanded(
                                                           child: Column(
@@ -300,8 +339,6 @@ class _MyTaskScreenState extends State<MyTaskScreen> {
                                                             ],
                                                           ),
                                                         ),
-                                                        const SizedBox(width: 6),
-                                                        const Icon(Icons.chat_bubble_outline, color: Color(0xFFF28C28), size: 20),
                                                       ],
                                                     ),
                                                     Row(
@@ -309,15 +346,24 @@ class _MyTaskScreenState extends State<MyTaskScreen> {
                                                         Expanded(
                                                           child: CustomButton(
                                                             onTap: () {
-                                                              Get.to(() => TechnicianProfileScreen(id: (tech?.id ?? "").toString()));
+                                                              Get.to(() => TechnicianProfileScreen(isRehire: true, id: (tech?.id ?? "").toString()));
                                                             },
-                                                            name: "View Profile",
+                                                            name: "view_profile".tr,
                                                             textColor: Colors.white,
                                                           ),
                                                         ),
                                                         const SizedBox(width: 10),
                                                         Expanded(
-                                                          child: CustomButton(name: "Rehire", textColor: AppColors.primaryColor, color: Colors.white, borderColor: AppColors.primaryColor),
+                                                          child: CustomButton(
+                                                            onTap: () {
+                                                              Get.to(() => BookCleaningScreen(technicianId: (tech?.id ?? "").toString(), index: 0, categoryId: (tech?.categoryId ?? "").toString()));
+                                                            },
+
+                                                            name: "rehire".tr,
+                                                            textColor: AppColors.primaryColor,
+                                                            color: Colors.white,
+                                                            borderColor: AppColors.primaryColor,
+                                                          ),
                                                         ),
                                                       ],
                                                     ),
@@ -388,6 +434,117 @@ class _MyTaskScreenState extends State<MyTaskScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _jobCard({required String title, required String category, required String location, required String time, required String price, required String status, required Color statusColor, required List<Widget> actions}) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6, offset: const Offset(0, 2))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 5.0),
+                  child: Text(
+                    "${title ?? ""} ",
+                    style: AppTextStyles.simpleTextStyle().copyWith(fontWeight: FontWeight.w500, color: AppColors.blackColor, fontSize: 12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 5),
+
+          Row(
+            children: [
+              Icon(Icons.star, size: 17, color: AppColors.amberColor),
+
+              Expanded(
+                child: Text(" ${category}", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor, fontSize: 12)),
+              ),
+            ],
+          ),
+          SizedBox(height: 2),
+
+          // Row(
+          //   children: [
+          //     Expanded(
+          //       child: Text(time ?? 'Tomarrow, 2:00 AM', style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+          //     ),
+          //   ],
+          // ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Icon(Icons.location_on, size: 17, color: AppColors.amberColor),
+              Expanded(
+                child: Text(" ${location ?? 'Model Town'}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+              ),
+            ],
+          ),
+          SizedBox(height: 2),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.access_time, size: 17, color: AppColors.amberColor),
+              Expanded(
+                child: Text(" ${time ?? "Cash"}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+              ),
+            ],
+          ),
+          SizedBox(height: 2),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.attach_money_rounded, size: 17, color: AppColors.amberColor),
+              Expanded(
+                child: Text(" ${price ?? "Cash"}", style: AppTextStyles.simpleTextStyle().copyWith(fontSize: 12, color: AppColors.blackColor)),
+              ),
+            ],
+          ),
+          SizedBox(height: 10),
+
+          // Title + Status
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //   children: [
+          //     Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          //     Container(
+          //       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          //       decoration: BoxDecoration(color: statusColor.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+          //       child: Text(status, style: TextStyle(color: statusColor, fontSize: 12)),
+          //     ),
+          //   ],
+          // ),
+          // const SizedBox(height: 4),
+          // Text(location),
+          // Text(time),
+          // const SizedBox(height: 6),
+          // Text(price, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          // const SizedBox(height: 8),
+
+          // // Action buttons
+          Row(
+            children: actions
+                .map(
+                  (btn) => Expanded(
+                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: btn),
+                  ),
+                )
+                .toList(),
+          ),
+        ],
       ),
     );
   }

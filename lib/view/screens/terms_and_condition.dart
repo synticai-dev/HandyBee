@@ -34,14 +34,18 @@ class _TermsAndConditionScreenState extends State<TermsAndConditionScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                 child: Row(
                   children: [
-                    Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                    Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                     Expanded(
-                      flex: 5,
-                      child: Text(
-                        "Terms & Conditions",
-                        style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                      child: Center(
+                        child: FittedBox(
+                          child: Text(
+                            'terms_conditions_title'.tr,
+                            style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                          ),
+                        ),
                       ),
                     ),
+                    Expanded(child: SizedBox()),
                   ],
                 ),
               ),
@@ -61,36 +65,30 @@ class _TermsAndConditionScreenState extends State<TermsAndConditionScreen> {
                       children: [
                         Center(
                           child: Text(
-                            "📘 Handy Bee – Terms of Service",
+                            'handybee_terms_title'.tr,
                             style: AppTextStyles.boldTextStyle().copyWith(fontSize: 18, color: AppColors.blueColor),
                             textAlign: TextAlign.center,
                           ),
                         ),
                         const SizedBox(height: 10),
-                        const Text(
-                          "Effective Date: June 1, 2026\n"
-                          "Company: Handy Bee by Nexora Pvt. Ltd.\n"
-                          "Website: https://gethandybee.com\n"
-                          "Contact: support@gethandybee.com",
-                          style: TextStyle(fontSize: 14, height: 1.5),
-                        ),
+                        Text('${'effective_date'.tr}\n${'company'.tr}\n${'website'.tr}\n${'contact'.tr}', style: const TextStyle(fontSize: 14, height: 1.5)),
                         const SizedBox(height: 20),
 
-                        _buildSection("1. Acceptance of Terms", "By downloading or using Handy Bee, you agree to these Terms of Service. If you do not agree, do not use the platform."),
-                        _buildSection("2. Eligibility", "Users must be at least 18 years old and legally capable of entering binding contracts under Nepali law."),
-                        _buildSection("3. Services Provided", "Handy Bee connects customers with verified independent technicians for repair, installation, and maintenance tasks. Handy Bee acts only as a facilitator and not as an employer or guarantor of service outcomes."),
-                        _buildSection("4. Account Creation & Security", "Users must provide accurate information and maintain account security. Sharing credentials may lead to suspension."),
-                        _buildSection("5. User Responsibilities", "Use the app lawfully. Treat technicians respectfully. Pay promptly for bookings. Do not bypass Handy Bee to hire privately."),
-                        _buildSection("6. Platform Rules & Restrictions", "Users must not upload false information, harass others, or reverse-engineer the app."),
-                        _buildSection("7. Service Completion & Payments", "Jobs are marked complete only after confirmation by both customer and technician. Payments are processed via the Handy Bee wallet and partner gateways."),
-                        _buildSection("8. Liability & Disclaimer", "Handy Bee is not liable for damages arising from user-technician interactions except as required by law. Technicians are independent contractors."),
-                        _buildSection("9. Suspension & Termination", "Handy Bee may suspend accounts for policy breaches or fraudulent activity."),
-                        _buildSection("10. Governing Law", "These Terms are governed by the laws of Nepal, subject to GDPR compliance for EU/UK users."),
-                        _buildSection("11. Contact", "support@gethandybee.com for general support\nprivacy@gethandybee.com for privacy-related inquiries."),
+                        _buildSection('acceptance_title'.tr, 'acceptance_desc'.tr),
+                        _buildSection('eligibility_title'.tr, 'eligibility_desc'.tr),
+                        _buildSection('services_title'.tr, 'services_desc'.tr),
+                        _buildSection('account_title'.tr, 'account_desc'.tr),
+                        _buildSection('responsibility_title'.tr, 'responsibility_desc'.tr),
+                        _buildSection('rules_title'.tr, 'rules_desc'.tr),
+                        _buildSection('payment_title'.tr, 'payment_desc'.tr),
+                        _buildSection('liability_title'.tr, 'liability_desc'.tr),
+                        _buildSection('suspension_title'.tr, 'suspension_desc'.tr),
+                        _buildSection('law_title'.tr, 'law_desc'.tr),
+                        _buildSection('contact_title'.tr, 'contact_desc'.tr),
 
                         const SizedBox(height: 20),
                         Text(
-                          "(Refer to the Handy Bee Policy Book – June 2026 Edition for additional sections on Refund & Cancellation, Dispute Resolution, Payment Policy, and Technician Agreement.)",
+                          'policy_note'.tr,
                           style: TextStyle(fontSize: 13, color: Colors.grey[700], fontStyle: FontStyle.italic, height: 1.5),
                         ),
                         const SizedBox(height: 30),

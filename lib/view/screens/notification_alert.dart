@@ -56,7 +56,7 @@ class _NotificationsAlertScreenState extends State<NotificationsAlertScreen> {
                     Expanded(
                       child: Center(
                         child: Text(
-                          "Notifications",
+                          "notifications_alerts".tr,
                           style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
                         ),
                       ),
@@ -82,17 +82,17 @@ class _NotificationsAlertScreenState extends State<NotificationsAlertScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text("Notifications alerts", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                                Text("notifications_alerts".tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                                 const SizedBox(height: 10),
-                                _buildSwitch("Job alerts", jobAlerts),
-                                _buildSwitch("Promotions", promotions),
-                                _buildSwitch("Wallet", wallet),
+                                _buildSwitch("job_alerts".tr, jobAlerts),
+                                _buildSwitch("promotions".tr, promotions),
+                                _buildSwitch("wallet".tr, wallet),
                                 SizedBox(height: 20),
                                 Obx(() {
                                   return CustomButton(
                                     textColor: AppColors.whiteColor,
                                     isLoading: authContollers.updateNotificationAlertLoading.value,
-                                    name: "Update",
+                                    name: "update".tr,
                                     onTap: () async {
                                       await authContollers.updateNotificationAlertsController(wallet: wallet.value, promotion: promotions.value, job: jobAlerts.value).then((value) {
                                         if (value == true) {

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
@@ -6,6 +7,8 @@ import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
 
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
+import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
+import 'package:handy_bee_app/view/screens/chat/chat_conversation.dart';
 import 'package:handy_bee_app/view/screens/home_screen.dart';
 import 'package:handy_bee_app/view/screens/technian_profile_screen.dart';
 import 'package:video_player/video_player.dart';
@@ -53,14 +56,18 @@ class _ViewBidsScreenState extends State<ViewBidsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                 child: Row(
                   children: [
-                    Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                    Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                     Expanded(
-                      flex: 5,
-                      child: Text(
-                        "view_bids".tr,
-                        style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                      child: Center(
+                        child: FittedBox(
+                          child: Text(
+                            "view_bids".tr,
+                            style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                          ),
+                        ),
                       ),
                     ),
+                    Expanded(child: SizedBox()),
                   ],
                 ),
               ),
@@ -99,7 +106,27 @@ class _ViewBidsScreenState extends State<ViewBidsScreen> {
                                         Row(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            CircleAvatar(radius: 25, backgroundImage: NetworkImage(data?.technicians?.profileMedia ?? "")),
+                                            Container(
+                                              height: 55,
+                                              width: 55,
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                shape: BoxShape.circle,
+
+                                                border: Border.all(color: Colors.black12),
+                                              ),
+                                              child: ClipRRect(
+                                                borderRadius: BorderRadius.circular(12),
+                                                child: CachedNetworkImage(
+                                                  imageUrl: (data?.technicians?.profileMedia ?? ""),
+                                                  fit: BoxFit.cover,
+                                                  placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                                  errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                                                ),
+                                              ),
+                                            ),
+
+                                            // CircleAvatar(radius: 25, backgroundImage: NetworkImage(data?.technicians?.profileMedia ?? "")),
                                             const SizedBox(width: 12),
                                             Expanded(
                                               child: Column(
@@ -190,8 +217,22 @@ class _ViewBidsScreenState extends State<ViewBidsScreen> {
                                                   style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 14),
                                                 ),
                                                 Text("${data?.time ?? ""} hours", style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                                                const SizedBox(height: 6),
-                                                const Icon(Icons.chat_bubble_outline, color: Colors.orange, size: 18),
+                                                SizedBox(height: 2),
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    Get.to(
+                                                      () => ChatScreen(
+                                                        chatId: (data?.technicians?.chatId).toString(),
+                                                        imagePic: data?.technicians?.profileMedia ?? "",
+                                                        name: data?.technicians?.username ?? "",
+                                                        receiverId: (data?.technicians?.userId ?? 0).toString(),
+                                                        contactNumber: "",
+                                                        isUserAlreadyExsist: data?.technicians?.chatId != null,
+                                                      ),
+                                                    );
+                                                  },
+                                                  child: Icon(Icons.chat, color: AppColors.primaryColor),
+                                                ),
                                               ],
                                             ),
                                           ],
@@ -220,12 +261,29 @@ class _ViewBidsScreenState extends State<ViewBidsScreen> {
                                                   margin: const EdgeInsets.only(right: 8),
                                                   width: 60,
                                                   height: 60,
-                                                  decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(8),
-                                                    image: !isVideo(mediaurl ?? "") ? DecorationImage(image: NetworkImage(mediaurl ?? ""), fit: BoxFit.cover) : null,
-                                                    color: Colors.grey.shade200,
-                                                  ),
-                                                  child: isVideo(mediaurl ?? "") ? const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30)) : null,
+                                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.grey.shade200),
+                                                  child: !isVideo(mediaurl ?? "")
+                                                      ? Container(
+                                                          clipBehavior: Clip.antiAliasWithSaveLayer,
+                                                          height: 55,
+                                                          width: 55,
+                                                          decoration: BoxDecoration(
+                                                            color: Colors.white,
+                                                            borderRadius: BorderRadius.circular(12),
+                                                            border: Border.all(color: Colors.black12),
+                                                          ),
+                                                          child: ClipRRect(
+                                                            child: CachedNetworkImage(
+                                                              imageUrl: mediaurl!,
+                                                              fit: BoxFit.cover,
+                                                              placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                                              errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                                                            ),
+                                                          ),
+                                                        )
+                                                      : isVideo(mediaurl ?? "")
+                                                      ? const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30))
+                                                      : null,
                                                 ),
                                               );
                                             }),
@@ -246,7 +304,7 @@ class _ViewBidsScreenState extends State<ViewBidsScreen> {
                                                   onTap: () async {
                                                     await authContollers.acceptBidController(id: data?.id.toString() ?? "", index: index).then((value) {
                                                       if (value == true) {
-                                                        Get.off(() => HomeScreen());
+                                                        Get.offAll(() => BottomNavScreen());
                                                       }
                                                     });
                                                   },
@@ -262,7 +320,7 @@ class _ViewBidsScreenState extends State<ViewBidsScreen> {
                                                 child: CustomButton(
                                                   name: "view_profile".tr,
                                                   onTap: () {
-                                                    Get.to(() => TechnicianProfileScreen(id: (data?.technicians?.id ?? 0).toString()));
+                                                    Get.to(() => TechnicianProfileScreen(bidId: data?.id.toString() ?? "", id: (data?.technicians?.id ?? 0).toString()));
                                                   },
                                                   color: Colors.white,
                                                   textColor: AppColors.primaryColor,
@@ -439,7 +497,25 @@ class ImageViewerScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(backgroundColor: Colors.black),
-      body: Center(child: Image.network(imageUrl, fit: BoxFit.contain)),
+      body: Center(
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+
+            border: Border.all(color: Colors.black12),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: CachedNetworkImage(
+              imageUrl: imageUrl,
+              fit: BoxFit.contain,
+              placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

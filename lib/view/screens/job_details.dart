@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
@@ -7,18 +8,24 @@ import 'package:handy_bee_app/models/job_details_model.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
 import 'package:handy_bee_app/view/screens/apply_for_job.dart';
+import 'package:handy_bee_app/view/screens/update_technician_job_status.dart';
 import 'package:handy_bee_app/view/screens/view_bids_screen.dart';
+import 'package:handy_bee_app/view/screens/view_status_screen.dart';
 import 'package:intl/intl.dart';
 
 class JobDetailsScreen extends StatefulWidget {
   String jobId;
+  bool isAlreadyApplied;
+
+  bool isCompletedJob;
+
   bool isWorking;
   final bool isbookingJob;
   final bool isPostedJob;
   final bool isTechnician;
   final bool isCustomer;
 
-  JobDetailsScreen({super.key, this.isbookingJob = false, this.isPostedJob = false, this.isTechnician = false, this.isCustomer = false, this.jobId = "", this.isWorking = false});
+  JobDetailsScreen({super.key, this.isbookingJob = false, this.isPostedJob = false, this.isTechnician = false, this.isCustomer = false, this.jobId = "", this.isWorking = false, this.isAlreadyApplied = false, this.isCompletedJob = false});
 
   @override
   State<JobDetailsScreen> createState() => _JobDetailsScreenState();
@@ -55,14 +62,16 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                 child: Row(
                   children: [
-                    Expanded(flex: 3, child: ArrowBackButton(backgroundColor: Colors.white)),
+                    Expanded(child: ArrowBackButton(backgroundColor: Colors.white)),
                     Expanded(
-                      flex: 5,
-                      child: Text(
-                        "job_details".tr,
-                        style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                      child: Center(
+                        child: Text(
+                          "job_details".tr,
+                          style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
+                        ),
                       ),
                     ),
+                    Expanded(child: SizedBox()),
                   ],
                 ),
               ),
@@ -86,7 +95,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       if (task.isBooking == 0) {
                         return authContollers.jobDetailsIsLoading.value ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor)) : _customerJobDetail(task, size);
                       } else {
-                        return authContollers.jobDetailsIsLoading.value ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor)) : _customerBookedDetail(task);
+                        return authContollers.jobDetailsIsLoading.value ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor)) : _customerBookedDetail(task, size);
                       }
                     }
 
@@ -95,7 +104,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       if (task.isBooking == 0) {
                         return authContollers.jobDetailsIsLoading.value ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor)) : _technicianAvailableJob(task, size);
                       } else {
-                        return authContollers.jobDetailsIsLoading.value ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor)) : _technicianBookedDetail(task);
+                        return authContollers.jobDetailsIsLoading.value ? Center(child: CircularProgressIndicator(color: AppColors.primaryColor)) : _technicianBookedDetail(task, size);
                       }
                     }
 
@@ -114,29 +123,64 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
 
   Widget _customerJobDetail(Task task, Size size) {
     return SingleChildScrollView(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_topProfileCard(task), const SizedBox(height: 16), _jobDescriptionCard(task), SizedBox(height: 10), categoryCard(task), const SizedBox(height: 10), _budgetCard(task)]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _topProfileCard(task, false),
+          const SizedBox(height: 16),
+          _jobDescriptionCard(task, size),
+          SizedBox(height: 10),
+          categoryCard(task),
+          const SizedBox(height: 10),
+          _budgetCard(task),
+          SizedBox(height: 5),
+          widget.isCompletedJob
+              ? SizedBox()
+              : CustomButton(
+                  textColor: AppColors.whiteColor,
+                  name: widget.isWorking ? "view_status".tr : "view_bids".tr,
+                  onTap: () {
+                    if (widget.isWorking) {
+                      Get.to(() => ViewStatusScreen(id: widget.jobId));
+                    } else {
+                      Get.to(() => ViewBidsScreen(id: widget.jobId));
+                    }
+                  },
+                ),
+        ],
+      ),
     );
   }
 
-  Widget _customerBookedDetail(Task task) {
-    return SingleChildScrollView(child: Column(children: [_topProfileCard(task), const SizedBox(height: 10), _packageCard(task), _addOnsCard(task), SizedBox(height: 10), categoryCard(task), _paymentSummaryCard(task)]));
+  Widget _customerBookedDetail(Task task, Size size) {
+    return SingleChildScrollView(child: Column(children: [_topProfileCard(task, false), const SizedBox(height: 10), _packageCard(task), _addOnsCard(task, size), SizedBox(height: 10), categoryCard(task), _paymentSummaryCard(task)]));
   }
 
   Widget _technicianAvailableJob(Task task, Size size) {
     return SingleChildScrollView(
       child: Column(
         children: [
-          _topProfileCard(task),
+          _topProfileCard(task, true),
           const SizedBox(height: 16),
-          _jobDescriptionCard(task),
+          _jobDescriptionCard(task, size),
           const SizedBox(height: 10),
           categoryCard(task),
           SizedBox(height: 10),
 
           _budgetCard(task),
           const SizedBox(height: 10),
-          widget.isWorking
+          widget.isAlreadyApplied
               ? SizedBox()
+              : widget.isCompletedJob
+              ? SizedBox()
+              : widget.isWorking
+              ? CustomButton(
+                  name: "update_status".tr,
+                  textColor: Colors.white,
+                  onTap: () {
+                    Get.to(() => UpdateTechnicianJobStatusScreen(id: (task.id ?? 0).toString()));
+                  },
+                )
               : CustomButton(
                   name: "apply".tr,
                   textColor: Colors.white,
@@ -149,19 +193,35 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
     );
   }
 
-  Widget _technicianBookedDetail(task) {
+  Widget _technicianBookedDetail(task, Size size) {
     return SingleChildScrollView(
       child: Column(
         children: [
-          _topProfileCard(task),
+          _topProfileCard(task, true),
           const SizedBox(height: 16),
           _packageCard(task),
-          _addOnsCard(task),
+          _addOnsCard(task, size),
           _paymentSummaryCard(task),
           const SizedBox(height: 10),
-          widget.isWorking ? SizedBox() : CustomButton(name: "accept".tr, textColor: Colors.white),
-          const SizedBox(height: 10),
-          widget.isWorking ? SizedBox() : CustomButton(name: "decline".tr, color: Colors.white, textColor: AppColors.primaryColor, borderColor: AppColors.primaryColor),
+          widget.isAlreadyApplied
+              ? SizedBox()
+              : widget.isCompletedJob
+              ? SizedBox()
+              : widget.isWorking
+              ? CustomButton(
+                  name: "update_status".tr,
+                  textColor: Colors.white,
+                  onTap: () {
+                    Get.to(() => UpdateTechnicianJobStatusScreen(id: (task.id ?? 0).toString()));
+                  },
+                )
+              : CustomButton(
+                  name: "apply".tr,
+                  textColor: Colors.white,
+                  onTap: () {
+                    Get.to(() => ApplyForJobScreen(id: (task.id ?? 0).toString()));
+                  },
+                ),
         ],
       ),
     );
@@ -169,7 +229,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
 
   /// ---------- Reusable Widgets ----------
 
-  Widget _topProfileCard(Task task) {
+  Widget _topProfileCard(Task task, bool isTechnician) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -179,7 +239,26 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       ),
       child: Row(
         children: [
-          CircleAvatar(radius: 24, backgroundImage: NetworkImage(task.client?.media ?? "")),
+          Container(
+            height: 55,
+            width: 55,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+
+              border: Border.all(color: Colors.black12),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: CachedNetworkImage(
+                imageUrl: task.client?.media ?? "",
+                fit: BoxFit.cover,
+                placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+              ),
+            ),
+          ),
+
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -202,8 +281,22 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                   children: [
                     Icon(Icons.person, size: 17, color: AppColors.amberColor),
 
-                    Expanded(
-                      child: Text(" ${task.client?.name ?? ""}", style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor, fontSize: 12)),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.5,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              " ${task.client?.name ?? ""}",
+                              style: AppTextStyles.simpleTextStyle().copyWith(color: AppColors.blackColor, fontSize: 12),
+                            ),
+                          ),
+                          SizedBox(width: 2),
+                          isTechnician ? Icon(Icons.verified, color: Colors.blue, size: 13) : SizedBox(),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -271,9 +364,10 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
     );
   }
 
-  Widget _jobDescriptionCard(task) {
+  Widget _jobDescriptionCard(task, Size size) {
     bool isVideo(String url) => url.endsWith('.mp4') || url.endsWith('.mov') || url.endsWith('.avi') || url.contains('video');
     return Container(
+      width: size.width,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -299,18 +393,25 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       Get.to(() => ImageViewerScreen(imageUrl: mediaurl ?? ""));
                     }
                   },
-                  child: Container(
-                    height: MediaQuery.of(context).size.height * 0.3,
-                    width: MediaQuery.of(context).size.width * 0.7,
-
-                    margin: const EdgeInsets.only(right: 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      image: !isVideo(mediaurl ?? "") ? DecorationImage(image: NetworkImage(mediaurl ?? ""), fit: BoxFit.cover) : null,
-                      color: Colors.grey.shade200,
-                    ),
-                    child: isVideo(mediaurl ?? "") ? const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30)) : null,
-                  ),
+                  child: !isVideo(mediaurl ?? "")
+                      ? Container(
+                          margin: EdgeInsets.only(right: 9),
+                          height: MediaQuery.of(context).size.height * 0.3,
+                          width: MediaQuery.of(context).size.width * 0.7,
+                          decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(20)),
+                          child: ClipRRect(
+                            borderRadius: BorderRadiusGeometry.circular(20),
+                            child: CachedNetworkImage(
+                              imageUrl: mediaurl,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) => Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                              errorWidget: (context, url, error) => Center(child: Icon(Icons.error)),
+                            ),
+                          ),
+                        )
+                      : isVideo(mediaurl ?? "")
+                      ? const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30))
+                      : null,
                 );
               }),
             ),
@@ -336,7 +437,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Customer Suggested Budget", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            Text("customer_suggested_budget".tr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(task.categoryName ?? ""), Text("Rs.${task.budget ?? "0"}")]),
           ],
         ),
@@ -352,7 +453,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Skill Requirements", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            Text("skill_requirements".tr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             Row(mainAxisAlignment: MainAxisAlignment.start, children: [Text(task.categoryName ?? "")]),
           ],
         ),
@@ -380,23 +481,26 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
     );
   }
 
-  Widget _addOnsCard(task) {
-    return Card(
-      color: Colors.white,
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text("add_ons".tr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Column(
-              children: List.generate(task.allAddons.length, (index) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(task.allAddons[index].name ?? ""), Text("Rs.${task.allAddons[index].amount ?? ""}")])),
-            ),
-          ],
+  Widget _addOnsCard(task, Size size) {
+    return SizedBox(
+      width: size.width,
+      child: Card(
+        color: Colors.white,
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        elevation: 2,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("add_ons".tr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Column(
+                children: List.generate(task.allAddons.length, (index) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(task.allAddons[index].name ?? ""), Text("Rs.${task.allAddons[index].amount ?? ""}")])),
+              ),
+            ],
+          ),
         ),
       ),
     );

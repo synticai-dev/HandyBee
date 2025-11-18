@@ -234,6 +234,8 @@ class TaskPackage {
 
 class Technician {
   int id;
+  String? username;
+
   int userId;
   int skillId;
   String categoryName;
@@ -256,6 +258,8 @@ class Technician {
   Technician({
     required this.categoryName,
     required this.id,
+    this.username,
+
     required this.userId,
     required this.skillId,
     required this.categoryId,
@@ -276,6 +280,8 @@ class Technician {
   });
 
   factory Technician.fromJson(Map<String, dynamic> json) => Technician(
+    username: json['user_name'] == null ? null : json['user_name'].toString(),
+
     categoryName: json["category_name"] ?? "",
     id: json["id"] ?? 0,
     userId: json["user_id"] ?? 0,
@@ -299,6 +305,8 @@ class Technician {
 
   Map<String, dynamic> toJson() => {
     "id": id,
+    "user_name": username,
+
     "user_id": userId,
     "category_name": categoryName,
     "skill_id": skillId,

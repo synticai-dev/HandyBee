@@ -227,7 +227,7 @@ class AuthApis {
   Future<bool> verificationDocumentsUploadMethod({required String reportMedia, required String certificateMedia, required String profileMedia, required String idBack, required String idFront}) async {
     var tokenn = await MySharedPreferences.getString(token);
 
-    final url = Uri.parse("$baseUrl$categoryJobsEp");
+    final url = Uri.parse("$baseUrl$technicianDocumentUpload");
     print('step1');
 
     final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
@@ -468,6 +468,7 @@ class AuthApis {
   }
 
   Future<bool> bookJobMethod({
+    required String technicianId,
     required String categoryId,
 
     required String name,
@@ -498,6 +499,7 @@ class AuthApis {
 
     categoryId.isEmpty ? null : request.fields['category_id'] = categoryId;
 
+    technicianId.isEmpty ? null : request.fields['technician_id'] = technicianId;
     gender.isEmpty ? null : request.fields['gender'] = gender;
 
     name.isEmpty ? null : request.fields['name'] = name;
@@ -1516,6 +1518,78 @@ class AuthApis {
       showErrorSnackbar(e.toString());
       print(e);
       return false;
+    }
+  }
+
+  Future updateUserProfileMethod({required String name, required String media, required String phone, required String city}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$updateUserProfileEp");
+    print('step1');
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var request = http.MultipartRequest("POST", url);
+    request.headers.addAll(headers);
+
+    request.fields['name'] = name;
+    if (phone.isNotEmpty) {
+      request.fields['phone'] = phone;
+    }
+    if (city.isNotEmpty) {
+      request.fields['city'] = city;
+    }
+
+    media.isEmpty ? null : request.files.add(await http.MultipartFile.fromPath('media', media));
+
+    var streamedResponse = await request.send();
+    var response = await http.Response.fromStream(streamedResponse);
+    print('step3');
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showSuccessSnackbar(decodedBody['message']);
+      var data = profileModelFromJson(response.body);
+      return data;
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody}");
+      print(response.statusCode);
+    }
+  }
+
+  Future updateTechnicianProfileMethod({required String name, required String media, required String phone, required String city, required String description}) async {
+    var tokenn = await MySharedPreferences.getString(token);
+    final url = Uri.parse("$baseUrl$updateTechnicianProfileEp");
+    print('step1');
+
+    final headers = {"Content-Type": "application/json", "Authorization": "Bearer $tokenn"};
+
+    var request = http.MultipartRequest("POST", url);
+    request.headers.addAll(headers);
+
+    request.fields['name'] = name;
+
+    request.fields['phone'] = phone;
+    request.fields['address'] = city;
+    if (description.isNotEmpty) {
+      request.fields['description'] = description;
+    }
+
+    media.isEmpty ? null : request.files.add(await http.MultipartFile.fromPath('media', media));
+
+    var streamedResponse = await request.send();
+    var response = await http.Response.fromStream(streamedResponse);
+    print('step3');
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showSuccessSnackbar(decodedBody['message']);
+      var data = technicianDashBoardModelFromJson(response.body);
+      return data;
+    } else {
+      Map<String, dynamic> decodedBody = jsonDecode(response.body);
+      showErrorSnackbar("${decodedBody}");
+      print(response.statusCode);
     }
   }
 }

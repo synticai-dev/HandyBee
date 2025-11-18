@@ -30,19 +30,20 @@ class SettingsScreen extends StatefulWidget {
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
+
   Future<void> showLogoutDialog(BuildContext context, AuthContollers authController) {
     return showDialog(
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text("Deactivate Account", style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text("deactivate_account".tr, style: const TextStyle(fontWeight: FontWeight.bold)),
         content: SizedBox(
           width: 400,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text("Do you want to Deactivate account?"),
+              Text("deactivate_question".tr),
               const SizedBox(height: 20),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -58,7 +59,7 @@ class SettingsScreen extends StatefulWidget {
                           return CustomButton(
                             isLoading: authController.deactivateAccountLoading.value,
                             textColor: AppColors.whiteColor,
-                            name: "Deactivate",
+                            name: "deactivate".tr,
                             onTap: () async {
                               await authController.deactivateAccountController().then((value) {
                                 if (value == true) {
@@ -116,47 +117,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
                 child: Center(
                   child: Text(
-                    "Settings",
+                    "settings".tr,
                     style: AppTextStyles.boldTextStyle().copyWith(color: Colors.white, fontWeight: FontWeight.w500),
                   ),
                 ),
               ),
 
+              /// --- Main Body ---
               Expanded(
                 child: Container(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
                   ),
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        /// --- Wallet Balance ---
-
-                        /// --- Menu List ---
-                        _buildMenuItem(Icons.privacy_tip_outlined, "Privacy Policy", () {
-                          Get.to(() => PrivacyPolicyScreen());
-                        }),
-                        _buildMenuItem(Icons.notifications_none, "Notification Preferences", () {
-                          Get.to(() => NotificationsAlertScreen());
-                        }),
-                        _buildMenuItem(Icons.privacy_tip_outlined, "Terms & Conditions", () {
-                          Get.to(() => TermsAndConditionScreen());
-                        }),
-                        _buildMenuItem(Icons.lock_outline, "Change Password", () {
-                          Get.to(() => ChangePasswordScreen());
-                        }),
-                        _buildMenuItem(Icons.privacy_tip_outlined, "App Version", () {
-                          widget.isTechnician ? Get.off(() => BottomNavScreen()) : Get.off(() => TechnicianBottomNavScreen());
-                        }),
-                        _buildMenuItem(Icons.password, "Deactivate Account", () {
-                          SettingsScreen().showLogoutDialog(context, authController);
-                        }),
-                        _buildMenuItem(Icons.delete_outline, "Delete Account", () {
-                          Get.off(() => DeleteAccountScreen());
-                        }),
+                        _buildMenuItem(Icons.privacy_tip_outlined, "privacy_policy".tr, () => Get.to(() => PrivacyPolicyScreen())),
+                        _buildMenuItem(Icons.notifications_none, "notification_preferences".tr, () => Get.to(() => NotificationsAlertScreen())),
+                        _buildMenuItem(Icons.description_outlined, "terms_conditions_title".tr, () => Get.to(() => TermsAndConditionScreen())),
+                        _buildMenuItem(Icons.lock_outline, "change_password".tr, () => Get.to(() => ChangePasswordScreen())),
+                        _buildMenuItem(Icons.info_outline, "app_version".tr, () => widget.isTechnician ? Get.off(() => BottomNavScreen()) : Get.off(() => TechnicianBottomNavScreen())),
+                        _buildMenuItem(Icons.remove_circle_outline, "deactivate_account".tr, () => SettingsScreen().showLogoutDialog(context, authController)),
+                        _buildMenuItem(Icons.delete_outline, "delete_account".tr, () => Get.off(() => DeleteAccountScreen())),
                       ],
                     ),
                   ),
@@ -173,7 +158,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListTile(
       leading: Icon(icon, color: Colors.blueGrey),
       title: Text(title, style: TextStyle(fontSize: 14.sp)),
-      trailing: Icon(Icons.chevron_right, color: Colors.grey),
+      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
       contentPadding: EdgeInsets.zero,
       onTap: ontap,
     );

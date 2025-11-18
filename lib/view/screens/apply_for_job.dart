@@ -9,11 +9,9 @@ import 'package:handy_bee_app/controllers/utills/app_textstyles.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom-field.dart';
 import 'package:handy_bee_app/view/commonWidgets/custom_button.dart';
 import 'package:handy_bee_app/view/commonWidgets/arrow_back_button.dart';
-import 'package:handy_bee_app/view/commonWidgets/image_picker_widget.dart';
-import 'package:handy_bee_app/view/screens/home_screen.dart';
-import 'package:handy_bee_app/view/screens/technician_bottom_nav_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
+import 'technician_bottom_nav_screen.dart';
 
 class ApplyForJobScreen extends StatefulWidget {
   String id;
@@ -27,16 +25,17 @@ class _ApplyForJobScreenState extends State<ApplyForJobScreen> {
   final AuthContollers authContollers = Get.find();
 
   TextEditingController messageController = TextEditingController();
-
   TextEditingController timeController = TextEditingController();
   TextEditingController budgetController = TextEditingController();
 
   MediaController controller = Get.put(MediaController());
 
   GlobalKey<FormState> _globalKey = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -81,11 +80,10 @@ class _ApplyForJobScreenState extends State<ApplyForJobScreen> {
                         children: [
                           Text("submit_your_quote".tr, style: AppTextStyles.boldTextStyle().copyWith(fontSize: 17, color: AppColors.lightBlackColor)),
                           const SizedBox(height: 8),
+
                           CustomField(
                             validator: (value) {
-                              if (value!.isEmpty) {
-                                return "Please fill this field";
-                              }
+                              if (value!.isEmpty) return "please_fill_field".tr;
                               return null;
                             },
                             keyboardType: TextInputType.number,
@@ -93,22 +91,21 @@ class _ApplyForJobScreenState extends State<ApplyForJobScreen> {
                             text: "your_price_offer_npr".tr,
                             textColor: AppColors.lightBlackColor,
                           ),
-
                           const SizedBox(height: 8),
+
                           CustomField(
                             validator: (value) {
-                              if (value!.isEmpty) {
-                                return "Please fill this field";
-                              }
+                              if (value!.isEmpty) return "please_fill_field".tr;
                               return null;
                             },
                             keyboardType: TextInputType.number,
                             controller: timeController,
-                            text: "Expected completion time (hrs)",
+                            text: "expected_completion_time_hours".tr,
                             textColor: AppColors.lightBlackColor,
                           ),
                           const SizedBox(height: 10),
 
+                          /// Media Picker
                           Obx(() {
                             return SizedBox(
                               child: controller.files.isNotEmpty
@@ -135,7 +132,6 @@ class _ApplyForJobScreenState extends State<ApplyForJobScreen> {
                                                                 alignment: Alignment.center,
                                                                 children: [
                                                                   AspectRatio(aspectRatio: videoController.value.aspectRatio, child: VideoPlayer(videoController)),
-
                                                                   GestureDetector(
                                                                     onTap: () {
                                                                       controller.togglePlayPauseButton(index);
@@ -183,9 +179,7 @@ class _ApplyForJobScreenState extends State<ApplyForJobScreen> {
 
                           CustomField(
                             validator: (value) {
-                              if (value!.isEmpty) {
-                                return "Please fill this field";
-                              }
+                              if (value!.isEmpty) return "please_fill_field".tr;
                               return null;
                             },
                             controller: messageController,
@@ -194,7 +188,7 @@ class _ApplyForJobScreenState extends State<ApplyForJobScreen> {
                             textColor: AppColors.lightBlackColor,
                           ),
 
-                          SizedBox(height: 20),
+                          const SizedBox(height: 20),
 
                           Obx(() {
                             return CustomButton(
@@ -205,6 +199,7 @@ class _ApplyForJobScreenState extends State<ApplyForJobScreen> {
                                   await authContollers.applyForJobController(media: controller.files.map((file) => XFile(file.path)).toList(), time: timeController.text, id: widget.id, amount: budgetController.text, message: messageController.text).then((value) {
                                     if (value == true) {
                                       Get.offAll(() => TechnicianBottomNavScreen());
+                                      authContollers.technicianDashboardController();
                                     }
                                   });
                                 }

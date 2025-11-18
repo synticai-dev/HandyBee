@@ -77,6 +77,8 @@ class Data {
 
 class Technician {
   String? language;
+  String? username;
+
   int? id;
   int? userId;
   int? skillId;
@@ -100,6 +102,8 @@ class Technician {
   String? chatId;
 
   Technician({
+    this.username,
+
     this.chatId,
     this.language,
     this.id,
@@ -124,6 +128,8 @@ class Technician {
   });
 
   factory Technician.fromJson(Map<String, dynamic> json) => Technician(
+    username: json['user_name'] == null ? null : json['user_name'].toString(),
+
     language: json["language"] == null ? null : _toString(json["language"]),
 
     chatId: json["chat_id"] == null ? null : _toString(json["chat_id"]),
@@ -149,6 +155,8 @@ class Technician {
   );
 
   Map<String, dynamic> toJson() => {
+    "user_name": username,
+
     "chat_id": chatId,
     "language": language,
     "id": id,
