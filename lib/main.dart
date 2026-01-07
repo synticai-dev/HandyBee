@@ -5,88 +5,78 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/get_instance.dart';
-import 'package:get/get_navigation/src/root/get_material_app.dart';
-import 'package:handy_bee_app/controllers/apis/auth_apis.dart';
 import 'package:handy_bee_app/controllers/getxControllers/auth_controllers.dart';
 import 'package:handy_bee_app/controllers/getxControllers/language_controller.dart';
 import 'package:handy_bee_app/controllers/utills/my_shared_preference.dart';
+import 'package:handy_bee_app/firebase_options.dart';
 import 'package:handy_bee_app/localization/translation_service.dart';
-import 'package:handy_bee_app/view/screens/all_jobs_screen.dart';
-import 'package:handy_bee_app/view/screens/all_technicians_screen.dart';
-import 'package:handy_bee_app/view/screens/apply_for_job.dart';
 import 'package:handy_bee_app/view/screens/bottom_nav_screen.dart';
-import 'package:handy_bee_app/view/screens/delete_account_screen.dart';
-import 'package:handy_bee_app/view/screens/job_details.dart';
-import 'package:handy_bee_app/view/screens/job_screen.dart';
-import 'package:handy_bee_app/view/screens/booking_screen.dart';
-import 'package:handy_bee_app/view/screens/choose_account_screen.dart';
-
-import 'package:handy_bee_app/view/screens/home_screen.dart';
-import 'package:handy_bee_app/view/screens/language_screen.dart';
-import 'package:handy_bee_app/view/screens/login_screen.dart';
-import 'package:handy_bee_app/view/screens/my_promotions.dart';
-import 'package:handy_bee_app/view/screens/my_task_screen.dart';
 import 'package:handy_bee_app/view/screens/notifiation_screen.dart';
-import 'package:handy_bee_app/view/screens/payment_confirmation_screens/payment_confirmation_screen.dart';
-import 'package:handy_bee_app/view/screens/payment_confirmation_screens/payment_successful_screen.dart';
-import 'package:handy_bee_app/view/screens/payment_method.dart';
-import 'package:handy_bee_app/view/screens/post_job_screen.dart';
-import 'package:handy_bee_app/view/screens/privacy_policy.dart';
-import 'package:handy_bee_app/view/screens/profile_screen.dart';
+import 'package:handy_bee_app/view/screens/splash_screen.dart';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:handy_bee_app/view/screens/splash_screen.dart';
-import 'package:handy_bee_app/view/screens/support_screen.dart';
-import 'package:handy_bee_app/view/screens/technian_profile_screen.dart';
-import 'package:handy_bee_app/view/screens/technician_homescreen.dart';
-import 'package:handy_bee_app/view/screens/terms_and_condition.dart';
-import 'package:handy_bee_app/view/screens/update_technician_job_status.dart';
-import 'package:handy_bee_app/view/screens/upload_task_screen.dart';
-import 'package:handy_bee_app/view/screens/view_status_screen.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import 'view/screens/chat/chat_conversation.dart';
-
+/// 🔹 Background message handler
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   print("📩 Background message received: ${message.messageId}");
 }
 
-/// Local notifications setup
-final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+/// 🔹 Local notifications plugin
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+    FlutterLocalNotificationsPlugin();
 
-const AndroidNotificationChannel channel = AndroidNotificationChannel('default_channel_id', 'Default Notifications', description: 'This channel is used for default notifications.', importance: Importance.high);
+const AndroidNotificationChannel channel = AndroidNotificationChannel(
+  'default_channel_id',
+  'Default Notifications',
+  description: 'This channel is used for default notifications.',
+  importance: Importance.high,
+);
 
 void main() {
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
-      await Firebase.initializeApp();
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+
       await MySharedPreferences.init();
 
-      final languageController = Get.put(LanguageController());
+      Get.put(LanguageController());
 
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      FirebaseMessaging.onBackgroundMessage(
+        _firebaseMessagingBackgroundHandler,
+      );
 
-      const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/launcher_icon');
-      const DarwinInitializationSettings iosSettings = DarwinInitializationSettings();
+      const AndroidInitializationSettings androidSettings =
+          AndroidInitializationSettings('@mipmap/launcher_icon');
 
-      final InitializationSettings initSettings = InitializationSettings(android: androidSettings, iOS: iosSettings);
+      const DarwinInitializationSettings iosSettings =
+          DarwinInitializationSettings();
+
+      final InitializationSettings initSettings = InitializationSettings(
+        android: androidSettings,
+        iOS: iosSettings,
+      );
 
       await flutterLocalNotificationsPlugin.initialize(
         initSettings,
-        onDidReceiveNotificationResponse: (NotificationResponse response) {
-          print("🔔 Notification tapped (local): ${response.payload}");
+        onDidReceiveNotificationResponse: (_) {
           Get.to(() => AllNotificationsScreen());
         },
       );
 
-      await flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(channel);
+      await flutterLocalNotificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.createNotificationChannel(channel);
 
-      runApp(MyApp(languageController));
+      runApp(const MyApp());
     },
     (error, stack) {
       print('🔥 Uncaught Error: $error');
@@ -96,30 +86,29 @@ void main() {
 }
 
 class MyApp extends StatefulWidget {
-  final LanguageController languageController;
-
-  MyApp(this.languageController, {super.key});
+  const MyApp({super.key});
 
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
-  AuthContollers authContollers = Get.put(AuthContollers());
+  final AuthContollers authContollers = Get.put(AuthContollers());
 
   @override
   void initState() {
+    super.initState();
     _setupFCM();
     authContollers.skillsController();
     authContollers.categoriesController();
-    super.initState();
   }
 
-  void _setupFCM() async {
+  /// 🔹 Setup Firebase Cloud Messaging safely
+  Future<void> _setupFCM() async {
     await _requestNotificationPermission();
-    await _initFCM();
+    await _initFCMSafely();
 
-    // Handle notifications in foreground
+    /// Foreground messages
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       final notification = message.notification;
       final android = message.notification?.android;
@@ -130,80 +119,84 @@ class _MyAppState extends State<MyApp> {
           notification.title,
           notification.body,
           NotificationDetails(
-            android: AndroidNotificationDetails(channel.id, channel.name, channelDescription: channel.description, icon: '@mipmap/launcher_icon', importance: Importance.high, priority: Priority.high, showWhen: true),
+            android: AndroidNotificationDetails(
+              channel.id,
+              channel.name,
+              channelDescription: channel.description,
+              icon: '@mipmap/launcher_icon',
+              importance: Importance.high,
+              priority: Priority.high,
+            ),
           ),
         );
       }
     });
 
-    // App opened from terminated
-    FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {
+    /// Opened from terminated
+    FirebaseMessaging.instance.getInitialMessage().then((message) {
       if (message != null) {
-        print("🚀 App opened from terminated: ${message.messageId}");
-        Future.delayed(Duration.zero, () {
-          Get.to(() => AllNotificationsScreen());
-        });
+        Get.to(() => AllNotificationsScreen());
       }
     });
 
-    // App opened from background
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      print("📲 Notification tapped (background): ${message.messageId}");
+    /// Opened from background
+    FirebaseMessaging.onMessageOpenedApp.listen((_) {
       Get.to(() => AllNotificationsScreen());
     });
 
-    // Token refreshed
-    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-      print("🔄 Refreshed FCM Token: $newToken");
+    /// Token refresh
+    FirebaseMessaging.instance.onTokenRefresh.listen((token) {
+      print("🔄 Refreshed FCM Token: $token");
     });
   }
 
+  /// 🔹 Request permissions
   Future<void> _requestNotificationPermission() async {
-    final messaging = FirebaseMessaging.instance;
-
     if (Platform.isAndroid) {
-      final status = await Permission.notification.status;
-      if (status.isDenied || status.isRestricted || status.isPermanentlyDenied) {
-        final result = await Permission.notification.request();
-        if (!result.isGranted) {
-          print("❌ Android Notification permission denied");
-        }
-      } else {
-        print("✅ Android Notification permission granted");
-      }
+      await Permission.notification.request();
     } else if (Platform.isIOS) {
-      final settings = await messaging.requestPermission(alert: true, badge: true, sound: true);
-      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-        print("✅ iOS Notification permission granted");
-      } else {
-        print("❌ iOS Notification permission denied");
-      }
+      await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
     }
   }
 
-  Future<void> _initFCM() async {
+  /// 🔹 SAFE FCM init (FIXES YOUR ERROR)
+  Future<void> _initFCMSafely() async {
+    if (Platform.isIOS) {
+      // iOS simulator NEVER gets APNs token
+      final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+
+      if (apnsToken == null) {
+        print("⚠️ APNs token not available yet (real device required)");
+        return;
+      }
+
+      print("📱 APNs Token: $apnsToken");
+    }
+
     final fcmToken = await FirebaseMessaging.instance.getToken();
     if (fcmToken != null) {
       print("🔥 FCM Token: $fcmToken");
-    } else {
-      print("⚠️ Failed to get FCM Token");
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final token = MySharedPreferences.getString("token"); // note: key should be in quotes
-
-    final size = MediaQuery.of(context).size;
+    final token = MySharedPreferences.getString("token");
 
     return ScreenUtilInit(
-      designSize: Size(size.width, size.height),
+      designSize: MediaQuery.of(context).size,
       child: GetMaterialApp(
         translations: AppTranslations(),
-        locale: widget.languageController.locale, // load saved locale
+        locale: Get.find<LanguageController>().locale,
         fallbackLocale: const Locale('en', 'US'),
         debugShowCheckedModeBanner: false,
-        home: token != null && token.isNotEmpty ? BottomNavScreen() : SplashScreen(),
+        home: token != null && token.isNotEmpty
+            ? BottomNavScreen()
+            : SplashScreen(),
       ),
     );
   }

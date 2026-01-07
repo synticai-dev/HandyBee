@@ -1,6 +1,6 @@
 String currentLocation = "ChKv81dlKY0rC1X6jpC2";
 String token = 'token';
-String baseUrl = "https://db8c1fea7217.ngrok-free.app";
+String baseUrl = "https://handybee.zoravu.com";
 String changeForgotPassword = "/api/change_forgot_password";
 String changePasswordEp = "ChKv81dlKY0rC1X6jpC2";
 String forgetPassword = "/api/change_password";
@@ -113,8 +113,10 @@ String kycApiEp = "/api/upload_kyc";
 String coachDashboradChallengesEp = "/api/coach_dashboard_challenges";
 String coachDashboradEarningEp = "/api/coach_dashboard_transactions";
 String addNonProfitOrganization = "/api/add_donations";
-String nonProfitOrganizationDashboardEp = "/api/non_profit_organization_dashboard";
-String nonProfitOrganizationConversionDashboard = "/api/non_profit_organization_conversion_dashboard";
+String nonProfitOrganizationDashboardEp =
+    "/api/non_profit_organization_dashboard";
+String nonProfitOrganizationConversionDashboard =
+    "/api/non_profit_organization_conversion_dashboard";
 String badgesEp = "/api/badges_list";
 String createOrganizationChallengeEp = "/api/create_organization_challenge";
 String getOrganizationDashboardEp = "/api/organization_dashboard";
